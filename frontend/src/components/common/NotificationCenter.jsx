@@ -1,0 +1,91 @@
+import { useCallback, useEffect, useState } from "react";
+import { Bell, CheckCheck } from "lucide-react";
+import api from "../../services/api";
+import { EmptyState } from "./StateFeedback";
+
+export default function NotificationCenter() {
+  const [notifications, setNotifications] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  const loadNotifications = useCallback(async () => {
+    try {
+      const res = await api.get("/notifications/my");
+      setNotifications(res.data?.data?.notifications || []);
+      setUnreadCount(res.data?.data?.unreadCount || 0);
+    } catch {
+      // ignore silently if unauthenticated
+    }
+  }, []);
+
+  useEffect(() => {
+    loadNotifications();
+  }, [loadNotifications]);
+
+  const markRead = async (id) => {
+    await api.patch(`/notifications/${id}/read`);
+    loadNotifications();
+  };
+
+  const markAllRead = async () => {
+    await api.patch("/notifications/read-all");
+    loadNotifications();
+  };
+
+  return (
+    <section className="space-y-3">
+      <div className="flex items-center justify-between">
+        <h2 className="flex items-center gap-2 text-lg font-bold text-[#590907]">
+          <Bell className="h-5 w-5" />
+          Notifications
+          {unreadCount > 0 && (
+            <span className="rounded-full bg-[#590907] px-2 py-0.5 text-[11px] font-semibold text-white">
+              {unreadCount} new
+            </span>
+          )}
+        </h2>
+
+        {unreadCount > 0 && (
+          <button
+            type="button"
+            onClick={markAllRead}
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#590907] hover:underline"
+          >
+            <CheckCheck className="h-3.5 w-3.5" />
+            Mark all read
+          </button>
+        )}
+      </div>
+
+      {notifications.length === 0 ? (
+        <EmptyState title="No notifications yet" />
+      ) : (
+        <div className="space-y-2">
+          {notifications.slice(0, 10).map((n) => (
+            <div
+              key={n._id}
+              className={`flex flex-col justify-between gap-2 rounded-xl border p-4 sm:flex-row sm:items-center ${
+                n.isRead
+                  ? "border-[#E8D2B5]/60 bg-white"
+                  : "border-[#590907]/30 bg-[#E8D2B5]/30"
+              }`}
+            >
+              <div>
+                <p className="text-xs font-bold text-[#2B1D1B]">{n.title}</p>
+                <p className="mt-0.5 text-xs text-[#5C4D4B]">{n.message}</p>
+              </div>
+              {!n.isRead && (
+                <button
+                  type="button"
+                  onClick={() => markRead(n._id)}
+                  className="shrink-0 rounded-lg border border-[#E8D2B5] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#590907]"
+                >
+                  Mark read
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}

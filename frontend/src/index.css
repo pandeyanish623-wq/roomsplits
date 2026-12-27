@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+:root {
+  --rs-burgundy: #590907;
+  --rs-burgundy-hover: #420605;
+  --rs-cream-beige: #e8d2b5;
+  --rs-sage-grey: #a5a79b;
+  --rs-warm-bg: #faf7f2;
+  --rs-ink: #2b1d1b;
+  --rs-muted: #6b5b58;
+}
+
+body {
+  background-color: var(--rs-warm-bg);
+  color: var(--rs-ink);
+}

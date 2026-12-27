@@ -1,0 +1,313 @@
+# RoomSplits API — Complete cURL Reference for Postman Import
+# Base URL: http://localhost:5000
+# Note: Protected endpoints use the HTTP-only "token" cookie set by /api/auth/login or /api/auth/verify-otp.
+# When using cURL in terminal, pass `-b cookies.txt -c cookies.txt`. In Postman, cookies are stored automatically.
+
+# ==========================================
+# 1. HEALTH
+# ==========================================
+curl -X GET "http://localhost:5000/api/health"
+
+# ==========================================
+# 2. AUTHENTICATION (/api/auth)
+# ==========================================
+curl -X POST "http://localhost:5000/api/auth/register" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "fullName": "Aarav Sharma",
+    "email": "tenant1@example.com",
+    "password": "Password123",
+    "phone": "9876543210",
+    "role": "tenant"
+  }'
+
+curl -X POST "http://localhost:5000/api/auth/verify-otp" \
+  -H "Content-Type: application/json" \
+  -c cookies.txt \
+  -d '{
+    "email": "tenant1@example.com",
+    "otp": "123456"
+  }'
+
+curl -X POST "http://localhost:5000/api/auth/resend-otp" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "tenant1@example.com"
+  }'
+
+curl -X POST "http://localhost:5000/api/auth/login" \
+  -H "Content-Type: application/json" \
+  -c cookies.txt \
+  -d '{
+    "email": "admin@roomsplits.in",
+    "password": "Admin@12345"
+  }'
+
+curl -X GET "http://localhost:5000/api/auth/me" \
+  -b cookies.txt
+
+curl -X POST "http://localhost:5000/api/auth/logout" \
+  -b cookies.txt
+
+curl -X POST "http://localhost:5000/api/auth/forgot-password" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "tenant1@example.com"
+  }'
+
+curl -X POST "http://localhost:5000/api/auth/reset-password" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "token": "<RESET_TOKEN>",
+    "newPassword": "NewPassword123"
+  }'
+
+# ==========================================
+# 3. PUBLIC PROPERTIES (/api/properties)
+# ==========================================
+curl -X GET "http://localhost:5000/api/properties?search=Ranchi&category=PG&occupancyCategory=Boys&minBudget=3000&maxBudget=12000&page=1&limit=12"
+
+curl -X GET "http://localhost:5000/api/properties/<PROPERTY_ID>"
+
+# ==========================================
+# 4. OWNER ONBOARDING & ROOMS (/api/owner, /api/rooms)
+# ==========================================
+curl -X GET "http://localhost:5000/api/owner/terms"
+
+curl -X GET "http://localhost:5000/api/owner/kyc" \
+  -b cookies.txt
+
+curl -X POST "http://localhost:5000/api/owner/kyc" \
+  -b cookies.txt \
+  -F "legalName=Rajesh Kumar" \
+  -F "contactPhone=9876543210" \
+  -F "line1=12 Main Road" \
+  -F "city=Ranchi" \
+  -F "state=Jharkhand" \
+  -F "pinCode=834001" \
+  -F "panNumber=ABCDE1234F" \
+  -F "aadhaarLast4=1234" \
+  -F "accountHolderName=Rajesh Kumar" \
+  -F "accountNumber=123456789012" \
+  -F "ifscCode=SBIN0001234" \
+  -F "profilePhoto=@/path/to/owner-photo.jpg"
+
+curl -X GET "http://localhost:5000/api/owner/properties" \
+  -b cookies.txt
+
+curl -X POST "http://localhost:5000/api/owner/properties" \
+  -b cookies.txt \
+  -F "name=Cedar Courtyard PG" \
+  -F "category=PG" \
+  -F "occupancyCategory=Boys" \
+  -F "description=Clean PG accommodation near Lalpur Chowk with Wi-Fi and power backup." \
+  -F "line1=45 HB Road" \
+  -F "locality=Lalpur" \
+  -F "city=Ranchi" \
+  -F "state=Jharkhand" \
+  -F "pinCode=834001" \
+  -F "longitude=85.3240" \
+  -F "latitude=23.3700" \
+  -F "amenities=Wi-Fi,CCTV,Power Backup" \
+  -F "roomType=Double Sharing" \
+  -F "totalBeds=10" \
+  -F "availableBeds=6" \
+  -F "monthlyRent=6500" \
+  -F "securityDeposit=6500" \
+  -F "documentType=Ownership Deed" \
+  -F "termsAccepted=true" \
+  -F "propertyPhotos=@/path/to/room1.jpg" \
+  -F "ownershipDocs=@/path/to/ownership-deed.pdf"
+
+curl -X GET "http://localhost:5000/api/rooms/property/<PROPERTY_ID>" \
+  -b cookies.txt
+
+curl -X POST "http://localhost:5000/api/rooms" \
+  -b cookies.txt \
+  -H "Content-Type: application/json" \
+  -d '{
+    "propertyId": "<PROPERTY_ID>",
+    "roomType": "Single",
+    "totalBeds": 4,
+    "availableBeds": 4,
+    "monthlyRent": 9500,
+    "securityDeposit": 9500,
+    "hasAttachedBathroom": true,
+    "isAc": true,
+    "isFurnished": true
+  }'
+
+curl -X PATCH "http://localhost:5000/api/rooms/<ROOM_ID>" \
+  -b cookies.txt \
+  -H "Content-Type: application/json" \
+  -d '{
+    "availableBeds": 3,
+    "monthlyRent": 9800
+  }'
+
+# ==========================================
+# 5. ADMIN GOVERNANCE (/api/admin)
+# ==========================================
+curl -X GET "http://localhost:5000/api/admin/stats" \
+  -b cookies.txt
+
+curl -X GET "http://localhost:5000/api/admin/users" \
+  -b cookies.txt
+
+curl -X PATCH "http://localhost:5000/api/admin/users/<USER_ID>/suspend" \
+  -b cookies.txt \
+  -H "Content-Type: application/json" \
+  -d '{
+    "isSuspended": true,
+    "reason": "Policy violation"
+  }'
+
+curl -X GET "http://localhost:5000/api/admin/kyc" \
+  -b cookies.txt
+
+curl -X PATCH "http://localhost:5000/api/admin/kyc/<KYC_ID>/review" \
+  -b cookies.txt \
+  -H "Content-Type: application/json" \
+  -d '{
+    "decision": "Verified",
+    "remarks": "All KYC details verified."
+  }'
+
+curl -X GET "http://localhost:5000/api/admin/properties" \
+  -b cookies.txt
+
+curl -X GET "http://localhost:5000/api/admin/properties/<PROPERTY_ID>/documents" \
+  -b cookies.txt
+
+curl -X PATCH "http://localhost:5000/api/admin/properties/<PROPERTY_ID>/review" \
+  -b cookies.txt \
+  -H "Content-Type: application/json" \
+  -d '{
+    "decision": "Verified",
+    "remarks": "Ownership verified and listing published."
+  }'
+
+curl -X GET "http://localhost:5000/api/admin/audit-logs" \
+  -b cookies.txt
+
+# ==========================================
+# 6. VISITS & ₹9 PAYMENT (/api/visits)
+# ==========================================
+curl -X POST "http://localhost:5000/api/visits" \
+  -b cookies.txt \
+  -H "Content-Type: application/json" \
+  -d '{
+    "propertyId": "<PROPERTY_ID>",
+    "preferredDate": "2026-12-30",
+    "preferredTimeWindow": "10:00 AM - 12:00 PM",
+    "tenantNotes": "Would like to see double sharing rooms."
+  }'
+
+curl -X POST "http://localhost:5000/api/visits/verify-payment" \
+  -b cookies.txt \
+  -H "Content-Type: application/json" \
+  -d '{
+    "orderId": "<CASHFREE_ORDER_ID>"
+  }'
+
+curl -X GET "http://localhost:5000/api/visits/my" \
+  -b cookies.txt
+
+curl -X PATCH "http://localhost:5000/api/visits/<VISIT_ID>/cancel" \
+  -b cookies.txt \
+  -H "Content-Type: application/json" \
+  -d '{
+    "reason": "Schedule changed"
+  }'
+
+curl -X GET "http://localhost:5000/api/visits/owner" \
+  -b cookies.txt
+
+curl -X PATCH "http://localhost:5000/api/visits/<VISIT_ID>/respond" \
+  -b cookies.txt \
+  -H "Content-Type: application/json" \
+  -d '{
+    "decision": "Approved",
+    "ownerNotes": "Please arrive at 10:30 AM."
+  }'
+
+curl -X GET "http://localhost:5000/api/visits/admin" \
+  -b cookies.txt
+
+# ==========================================
+# 7. BOOKINGS & INVITATIONS (/api/bookings)
+# ==========================================
+curl -X POST "http://localhost:5000/api/bookings" \
+  -b cookies.txt \
+  -H "Content-Type: application/json" \
+  -d '{
+    "propertyId": "<PROPERTY_ID>",
+    "roomId": "<ROOM_ID>",
+    "moveInDate": "2027-01-05",
+    "stayDurationMonths": 6,
+    "tenantNotes": "Ready to move in next week."
+  }'
+
+curl -X GET "http://localhost:5000/api/bookings/my" \
+  -b cookies.txt
+
+curl -X GET "http://localhost:5000/api/bookings/owner" \
+  -b cookies.txt
+
+curl -X PATCH "http://localhost:5000/api/bookings/<BOOKING_REQUEST_ID>/respond" \
+  -b cookies.txt \
+  -H "Content-Type: application/json" \
+  -d '{
+    "decision": "Invite",
+    "ownerRemarks": "Welcome! Please complete 1st month rent + security deposit.",
+    "expiryHours": 72
+  }'
+
+curl -X POST "http://localhost:5000/api/bookings/invitations/<INVITATION_ID>/accept" \
+  -b cookies.txt
+
+curl -X POST "http://localhost:5000/api/bookings/invitations/<INVITATION_ID>/decline" \
+  -b cookies.txt
+
+curl -X POST "http://localhost:5000/api/bookings/verify-payment" \
+  -b cookies.txt \
+  -H "Content-Type: application/json" \
+  -d '{
+    "orderId": "<CASHFREE_BOOKING_ORDER_ID>"
+  }'
+
+# ==========================================
+# 8. PAYMENTS & WEBHOOK (/api/payments)
+# ==========================================
+curl -X POST "http://localhost:5000/api/payments/webhook" \
+  -H "Content-Type: application/json" \
+  -H "x-webhook-timestamp: 1700000000" \
+  -H "x-webhook-signature: <HMAC_SHA256_BASE64_SIGNATURE>" \
+  -d '{
+    "type": "PAYMENT_SUCCESS_WEBHOOK",
+    "data": {
+      "order": { "order_id": "<CASHFREE_ORDER_ID>" },
+      "payment": { "cf_payment_id": "123456789" }
+    }
+  }'
+
+curl -X GET "http://localhost:5000/api/payments/my" \
+  -b cookies.txt
+
+curl -X GET "http://localhost:5000/api/payments/owner" \
+  -b cookies.txt
+
+curl -X GET "http://localhost:5000/api/payments/admin" \
+  -b cookies.txt
+
+# ==========================================
+# 9. NOTIFICATIONS (/api/notifications)
+# ==========================================
+curl -X GET "http://localhost:5000/api/notifications/my" \
+  -b cookies.txt
+
+curl -X PATCH "http://localhost:5000/api/notifications/<NOTIFICATION_ID>/read" \
+  -b cookies.txt
+
+curl -X PATCH "http://localhost:5000/api/notifications/read-all" \
+  -b cookies.txt

@@ -1,0 +1,383 @@
+{
+  "info": {
+    "name": "RoomSplits API Collection",
+    "description": "Complete Postman v2.1 collection for RoomSplits backend endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" }
+  ],
+  "item": [
+    {
+      "name": "1. Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Aarav Sharma\",\n  \"email\": \"tenant1@example.com\",\n  \"password\": \"Password123\",\n  \"phone\": \"9876543210\",\n  \"role\": \"tenant\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Verify OTP",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"tenant1@example.com\",\n  \"otp\": \"123456\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/verify-otp"
+          }
+        },
+        {
+          "name": "Resend OTP",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"tenant1@example.com\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/resend-otp"
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@roomsplits.in\",\n  \"password\": \"Admin@12345\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Get Me",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/logout"
+          }
+        },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"tenant1@example.com\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/forgot-password"
+          }
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"<RESET_TOKEN>\",\n  \"newPassword\": \"NewPassword123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/reset-password"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Public Properties",
+      "item": [
+        {
+          "name": "Browse Properties",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/properties?search=Ranchi&category=PG&page=1&limit=12"
+          }
+        },
+        {
+          "name": "Get Property Details",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/properties/<PROPERTY_ID>"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Owner & Rooms",
+      "item": [
+        {
+          "name": "Get Owner Terms",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/owner/terms"
+          }
+        },
+        {
+          "name": "Get Owner KYC",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/owner/kyc"
+          }
+        },
+        {
+          "name": "Submit Owner KYC",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "legalName", "value": "Rajesh Kumar", "type": "text" },
+                { "key": "contactPhone", "value": "9876543210", "type": "text" },
+                { "key": "line1", "value": "12 Main Road", "type": "text" },
+                { "key": "city", "value": "Ranchi", "type": "text" },
+                { "key": "state", "value": "Jharkhand", "type": "text" },
+                { "key": "pinCode", "value": "834001", "type": "text" },
+                { "key": "panNumber", "value": "ABCDE1234F", "type": "text" },
+                { "key": "aadhaarLast4", "value": "1234", "type": "text" },
+                { "key": "profilePhoto", "type": "file", "src": "" }
+              ]
+            },
+            "url": "{{baseUrl}}/api/owner/kyc"
+          }
+        },
+        {
+          "name": "Get My Properties",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/owner/properties"
+          }
+        },
+        {
+          "name": "Submit Property",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "name", "value": "Cedar Courtyard PG", "type": "text" },
+                { "key": "category", "value": "PG", "type": "text" },
+                { "key": "occupancyCategory", "value": "Boys", "type": "text" },
+                { "key": "description", "value": "Clean PG near Lalpur Chowk", "type": "text" },
+                { "key": "line1", "value": "45 HB Road", "type": "text" },
+                { "key": "locality", "value": "Lalpur", "type": "text" },
+                { "key": "city", "value": "Ranchi", "type": "text" },
+                { "key": "state", "value": "Jharkhand", "type": "text" },
+                { "key": "pinCode", "value": "834001", "type": "text" },
+                { "key": "roomType", "value": "Double Sharing", "type": "text" },
+                { "key": "totalBeds", "value": "10", "type": "text" },
+                { "key": "availableBeds", "value": "6", "type": "text" },
+                { "key": "monthlyRent", "value": "6500", "type": "text" },
+                { "key": "securityDeposit", "value": "6500", "type": "text" },
+                { "key": "termsAccepted", "value": "true", "type": "text" },
+                { "key": "propertyPhotos", "type": "file", "src": "" },
+                { "key": "ownershipDocs", "type": "file", "src": "" }
+              ]
+            },
+            "url": "{{baseUrl}}/api/owner/properties"
+          }
+        },
+        {
+          "name": "Get Property Rooms",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/rooms/property/<PROPERTY_ID>"
+          }
+        },
+        {
+          "name": "Create Room",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"propertyId\": \"<PROPERTY_ID>\",\n  \"roomType\": \"Single\",\n  \"totalBeds\": 4,\n  \"availableBeds\": 4,\n  \"monthlyRent\": 9500,\n  \"securityDeposit\": 9500\n}"
+            },
+            "url": "{{baseUrl}}/api/rooms"
+          }
+        },
+        {
+          "name": "Update Room",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"availableBeds\": 3,\n  \"monthlyRent\": 9800\n}"
+            },
+            "url": "{{baseUrl}}/api/rooms/<ROOM_ID>"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Admin",
+      "item": [
+        { "name": "Admin Stats", "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/stats" } },
+        { "name": "List Users", "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/users" } },
+        {
+          "name": "Suspend User",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"isSuspended\": true,\n  \"reason\": \"Policy violation\"\n}" },
+            "url": "{{baseUrl}}/api/admin/users/<USER_ID>/suspend"
+          }
+        },
+        { "name": "List Owner KYCs", "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/kyc" } },
+        {
+          "name": "Review Owner KYC",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"decision\": \"Verified\",\n  \"remarks\": \"Verified\"\n}" },
+            "url": "{{baseUrl}}/api/admin/kyc/<KYC_ID>/review"
+          }
+        },
+        { "name": "List Properties", "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/properties" } },
+        { "name": "Get Property Docs", "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/properties/<PROPERTY_ID>/documents" } },
+        {
+          "name": "Review Property",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"decision\": \"Verified\",\n  \"remarks\": \"Approved\"\n}" },
+            "url": "{{baseUrl}}/api/admin/properties/<PROPERTY_ID>/review"
+          }
+        },
+        { "name": "Audit Logs", "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/audit-logs" } }
+      ]
+    },
+    {
+      "name": "6. Visits",
+      "item": [
+        {
+          "name": "Create Visit & ₹9 Order",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"propertyId\": \"<PROPERTY_ID>\",\n  \"preferredDate\": \"2026-12-30\",\n  \"preferredTimeWindow\": \"10:00 AM - 12:00 PM\"\n}" },
+            "url": "{{baseUrl}}/api/visits"
+          }
+        },
+        {
+          "name": "Verify Visit Payment",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"orderId\": \"<CASHFREE_ORDER_ID>\"\n}" },
+            "url": "{{baseUrl}}/api/visits/verify-payment"
+          }
+        },
+        { "name": "My Visits (Tenant)", "request": { "method": "GET", "url": "{{baseUrl}}/api/visits/my" } },
+        {
+          "name": "Cancel Visit (Tenant)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Schedule changed\"\n}" },
+            "url": "{{baseUrl}}/api/visits/<VISIT_ID>/cancel"
+          }
+        },
+        { "name": "Owner Visits", "request": { "method": "GET", "url": "{{baseUrl}}/api/visits/owner" } },
+        {
+          "name": "Respond to Visit (Owner)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"decision\": \"Approved\",\n  \"ownerNotes\": \"See you at 10:30 AM\"\n}" },
+            "url": "{{baseUrl}}/api/visits/<VISIT_ID>/respond"
+          }
+        },
+        { "name": "All Visits (Admin)", "request": { "method": "GET", "url": "{{baseUrl}}/api/visits/admin" } }
+      ]
+    },
+    {
+      "name": "7. Bookings",
+      "item": [
+        {
+          "name": "Create Booking Request",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"propertyId\": \"<PROPERTY_ID>\",\n  \"roomId\": \"<ROOM_ID>\",\n  \"moveInDate\": \"2027-01-05\",\n  \"stayDurationMonths\": 6\n}" },
+            "url": "{{baseUrl}}/api/bookings"
+          }
+        },
+        { "name": "My Bookings (Tenant)", "request": { "method": "GET", "url": "{{baseUrl}}/api/bookings/my" } },
+        { "name": "Owner Bookings", "request": { "method": "GET", "url": "{{baseUrl}}/api/bookings/owner" } },
+        {
+          "name": "Respond to Booking (Owner)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"decision\": \"Invite\",\n  \"ownerRemarks\": \"Approved\",\n  \"expiryHours\": 72\n}" },
+            "url": "{{baseUrl}}/api/bookings/<BOOKING_REQUEST_ID>/respond"
+          }
+        },
+        { "name": "Accept Invitation (Tenant)", "request": { "method": "POST", "url": "{{baseUrl}}/api/bookings/invitations/<INVITATION_ID>/accept" } },
+        { "name": "Decline Invitation (Tenant)", "request": { "method": "POST", "url": "{{baseUrl}}/api/bookings/invitations/<INVITATION_ID>/decline" } },
+        {
+          "name": "Verify Booking Payment",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"orderId\": \"<CASHFREE_BOOKING_ORDER_ID>\"\n}" },
+            "url": "{{baseUrl}}/api/bookings/verify-payment"
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Payments & Notifications",
+      "item": [
+        {
+          "name": "Cashfree Webhook",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-webhook-timestamp", "value": "1700000000" },
+              { "key": "x-webhook-signature", "value": "<SIGNATURE>" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"type\": \"PAYMENT_SUCCESS_WEBHOOK\",\n  \"data\": { \"order\": { \"order_id\": \"<ORDER_ID>\" } }\n}" },
+            "url": "{{baseUrl}}/api/payments/webhook"
+          }
+        },
+        { "name": "My Payments (Tenant)", "request": { "method": "GET", "url": "{{baseUrl}}/api/payments/my" } },
+        { "name": "Owner Payments", "request": { "method": "GET", "url": "{{baseUrl}}/api/payments/owner" } },
+        { "name": "All Payments (Admin)", "request": { "method": "GET", "url": "{{baseUrl}}/api/payments/admin" } },
+        { "name": "My Notifications", "request": { "method": "GET", "url": "{{baseUrl}}/api/notifications/my" } },
+        { "name": "Mark Notification Read", "request": { "method": "PATCH", "url": "{{baseUrl}}/api/notifications/<NOTIFICATION_ID>/read" } },
+        { "name": "Mark All Notifications Read", "request": { "method": "PATCH", "url": "{{baseUrl}}/api/notifications/read-all" } }
+      ]
+    }
+  ]
+}
