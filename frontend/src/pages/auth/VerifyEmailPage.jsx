@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import api from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
 import Button from "../../components/ui/Button";
+import BorderBeam from "../../components/ui/BorderBeam";
 
 export default function VerifyEmailPage() {
   const location = useLocation();
@@ -50,7 +51,15 @@ export default function VerifyEmailPage() {
   };
 
   return (
-    <div className="mx-auto max-w-md rounded-2xl border border-[#E8D2B5] bg-white p-6 shadow-xs sm:p-8">
+    <div className="relative mx-auto max-w-md overflow-hidden rounded-3xl border border-[#E8D2B5] bg-white p-6 shadow-xs sm:p-8">
+      <BorderBeam
+        size={140}
+        duration={9}
+        borderWidth={2}
+        borderRadius={24}
+        colorFrom="#590907"
+        colorTo="#D9B382"
+      />
       <h1 className="text-2xl font-bold text-[#590907]">Verify your email</h1>
       <p className="mt-1 text-sm text-[#6B5B58]">
         Enter the 6-digit OTP sent to your email address (valid for 5 minutes).

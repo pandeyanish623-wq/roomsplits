@@ -191,7 +191,7 @@ export default function SearchPillBar({
     >
       <form
         onSubmit={handleFormSubmit}
-        className="flex flex-col gap-2 rounded-3xl border border-[var(--rs-cream-beige)] bg-white p-2 shadow-[0_8px_28px_rgba(89,9,7,0.08)] sm:flex-row sm:items-center sm:gap-0 sm:rounded-full sm:p-1.5"
+        className="flex flex-col gap-2 rounded-3xl border border-[var(--rs-cream-beige)] bg-white p-2 shadow-[0_8px_28px_rgba(89,9,7,0.08)] sm:flex-row sm:items-center sm:gap-0 sm:rounded-full sm:p-2"
       >
         {/* Where (wired to `search` query param) */}
         <div
@@ -200,7 +200,7 @@ export default function SearchPillBar({
             handleSegmentActivate("where");
             whereInputRef.current?.focus();
           }}
-          className="relative flex-1 rounded-2xl px-4 py-2 sm:rounded-full cursor-pointer"
+          className="relative min-w-0 sm:flex-[1.15] rounded-2xl px-5 py-2.5 sm:rounded-full sm:px-6 lg:px-7 sm:py-3 cursor-pointer"
         >
           {activeSegment === "where" && (
             <motion.div
@@ -213,7 +213,7 @@ export default function SearchPillBar({
             <div className="min-w-0 flex-1">
               <label
                 htmlFor="search-where"
-                className="block text-[10px] font-bold uppercase tracking-wider text-[var(--rs-ink)]"
+                className="block text-[13px] font-semibold tracking-normal leading-tight text-[var(--rs-ink)]"
               >
                 Where
               </label>
@@ -229,7 +229,7 @@ export default function SearchPillBar({
                 }}
                 placeholder="Search city or area"
                 autoComplete="off"
-                className="w-full rounded-md bg-transparent text-sm text-[var(--rs-ink)] placeholder:text-[var(--rs-muted)]/75 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40"
+                className="mt-0.5 w-full truncate rounded-md bg-transparent text-[14.5px] sm:text-[15px] font-medium text-[var(--rs-ink)] placeholder:font-normal placeholder:text-[var(--rs-muted)]/75 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40"
               />
             </div>
             {filters.search && (
@@ -241,7 +241,7 @@ export default function SearchPillBar({
                   onFiltersChange({ ...filters, search: "" });
                   whereInputRef.current?.focus();
                 }}
-                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--rs-cream-beige)]/60 text-[var(--rs-ink)] hover:bg-[var(--rs-cream-beige)] cursor-pointer"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--rs-cream-beige)]/60 text-[var(--rs-ink)] hover:bg-[var(--rs-cream-beige)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40 cursor-pointer"
               >
                 <X className="h-3 w-3" />
               </button>
@@ -251,17 +251,17 @@ export default function SearchPillBar({
 
         {/* Divider 1 */}
         <div
-          className={`hidden h-7 w-px transition-opacity duration-200 sm:block ${
+          className={`hidden h-8 w-px shrink-0 transition-opacity duration-200 sm:block ${
             isWhereOrWhenActive
-              ? "bg-[var(--rs-cream-beige)]/25"
-              : "bg-[var(--rs-cream-beige)]"
+              ? "bg-[var(--rs-cream-beige)] opacity-25"
+              : "bg-[var(--rs-cream-beige)] opacity-100"
           }`}
         />
 
         {/* When (UI-only move-in date / flexibility) */}
         <div
           onMouseEnter={() => handleSegmentHover("when")}
-          className="relative rounded-2xl sm:w-40 sm:rounded-full"
+          className="relative min-w-0 sm:flex-1 rounded-2xl sm:rounded-full"
         >
           {activeSegment === "when" && (
             <motion.div
@@ -275,15 +275,15 @@ export default function SearchPillBar({
             type="button"
             aria-expanded={activeSegment === "when"}
             onClick={() => handleSegmentActivate("when", true)}
-            className="relative z-10 w-full rounded-2xl px-4 py-2 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40 sm:rounded-full cursor-pointer"
+            className="relative z-10 w-full rounded-2xl px-5 py-2.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40 sm:rounded-full sm:px-6 lg:px-7 sm:py-3 cursor-pointer"
           >
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--rs-ink)]">
+            <span className="block text-[13px] font-semibold tracking-normal leading-tight text-[var(--rs-ink)]">
               When
             </span>
             <span
-              className={`block truncate text-xs ${
+              className={`mt-0.5 block truncate text-[14.5px] sm:text-[15px] ${
                 whenLabel
-                  ? "font-semibold text-[var(--rs-ink)]"
+                  ? "font-medium text-[var(--rs-ink)]"
                   : "font-normal text-[var(--rs-muted)]/80"
               }`}
             >
@@ -294,17 +294,17 @@ export default function SearchPillBar({
 
         {/* Divider 2 */}
         <div
-          className={`hidden h-7 w-px transition-opacity duration-200 sm:block ${
+          className={`hidden h-8 w-px shrink-0 transition-opacity duration-200 sm:block ${
             isWhenOrWhoActive
-              ? "bg-[var(--rs-cream-beige)]/25"
-              : "bg-[var(--rs-cream-beige)]"
+              ? "bg-[var(--rs-cream-beige)] opacity-25"
+              : "bg-[var(--rs-cream-beige)] opacity-100"
           }`}
         />
 
         {/* Who (wired to roomType, occupancyCategory, foodAvailable, availableOnly) */}
         <div
           onMouseEnter={() => handleSegmentHover("who")}
-          className="relative rounded-2xl sm:w-44 sm:rounded-full"
+          className="relative min-w-0 sm:flex-1 rounded-2xl sm:rounded-full"
         >
           {activeSegment === "who" && (
             <motion.div
@@ -318,15 +318,15 @@ export default function SearchPillBar({
             type="button"
             aria-expanded={activeSegment === "who"}
             onClick={() => handleSegmentActivate("who", true)}
-            className="relative z-10 w-full rounded-2xl px-4 py-2 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40 sm:rounded-full cursor-pointer"
+            className="relative z-10 w-full rounded-2xl px-5 py-2.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40 sm:rounded-full sm:px-6 lg:px-7 sm:py-3 cursor-pointer"
           >
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--rs-ink)]">
+            <span className="block text-[13px] font-semibold tracking-normal leading-tight text-[var(--rs-ink)]">
               Who
             </span>
             <span
-              className={`block truncate text-xs ${
+              className={`mt-0.5 block truncate text-[14.5px] sm:text-[15px] ${
                 whoSummary
-                  ? "font-semibold text-[var(--rs-ink)]"
+                  ? "font-medium text-[var(--rs-ink)]"
                   : "font-normal text-[var(--rs-muted)]/80"
               }`}
             >
@@ -336,9 +336,9 @@ export default function SearchPillBar({
         </div>
 
         {/* Search Action */}
-        <div className="flex items-center justify-end gap-2 pt-1 sm:pl-1.5 sm:pt-0">
+        <div className="flex shrink-0 flex-col items-stretch justify-end gap-2 pt-1 sm:flex-row sm:items-center sm:pl-2 sm:pt-0">
           {loading && (
-            <AppleLoadingText className="px-2 text-xs font-medium">
+            <AppleLoadingText className="px-2 text-center text-xs font-medium">
               Searching...
             </AppleLoadingText>
           )}
@@ -348,10 +348,10 @@ export default function SearchPillBar({
             size="md"
             pill
             aria-label="Search stays"
-            className="h-11 w-11 px-0 sm:w-auto sm:px-5"
+            className="h-12 w-full px-5 sm:h-12 sm:w-auto sm:px-5"
           >
             <Search className="h-4 w-4 shrink-0" />
-            <span className="hidden sm:inline">Search</span>
+            <span>Search</span>
           </Button>
         </div>
       </form>

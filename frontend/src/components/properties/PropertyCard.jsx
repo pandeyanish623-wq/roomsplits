@@ -1,23 +1,24 @@
 import { Link } from "react-router-dom";
 import { CheckCircle2, MapPin } from "lucide-react";
 import { getButtonClasses } from "../ui/Button";
+import ReflectiveSheenCard from "../ui/ReflectiveSheen";
 
 export const FALLBACK_IMAGE =
   "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80";
 
 export default function PropertyCard({ stay }) {
   return (
-    <article className="rs-property-card-hover group rounded-2xl p-4">
-      <div className="overflow-hidden rounded-xl">
+    <ReflectiveSheenCard as="article" className="group rounded-2xl p-4">
+      <div className="relative z-10 overflow-hidden rounded-xl border border-[#E8D2B5]/70 shadow-xs">
         <img
           src={stay.photos?.[0]?.url || FALLBACK_IMAGE}
           alt={stay.name}
           loading="lazy"
           decoding="async"
-          className="h-48 w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.04]"
+          className="h-48 w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.025]"
         />
       </div>
-      <div className="mt-3 space-y-3">
+      <div className="relative z-10 mt-3 space-y-3 bg-transparent">
         <div className="flex items-start justify-between gap-2">
           <div>
             <h3 className="rs-property-card-title font-bold text-[#2B1D1B]">{stay.name}</h3>
@@ -33,13 +34,13 @@ export default function PropertyCard({ stay }) {
         </div>
 
         <div className="flex flex-wrap gap-1.5 text-[11px] text-[#5C4D4B]">
-          <span className="rounded-md bg-white/90 px-2 py-0.5 font-medium">
+          <span className="rounded-md border border-[#E8D2B5]/70 bg-[#FAF7F2] px-2 py-0.5 font-medium">
             {stay.category}
           </span>
-          <span className="rounded-md bg-white/90 px-2 py-0.5 font-medium">
+          <span className="rounded-md border border-[#E8D2B5]/70 bg-[#FAF7F2] px-2 py-0.5 font-medium">
             {stay.occupancyCategory}
           </span>
-          <span className="rounded-md bg-white/90 px-2 py-0.5 font-medium tabular-nums">
+          <span className="rounded-md border border-[#E8D2B5]/70 bg-[#FAF7F2] px-2 py-0.5 font-medium tabular-nums">
             {stay.totalAvailableBeds} beds open
           </span>
         </div>
@@ -57,6 +58,6 @@ export default function PropertyCard({ stay }) {
           </Link>
         </div>
       </div>
-    </article>
+    </ReflectiveSheenCard>
   );
 }

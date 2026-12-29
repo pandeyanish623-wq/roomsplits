@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { BedDouble, Building2, CheckCircle2, Plus, X } from "lucide-react";
 import Button, { getButtonClasses } from "../ui/Button";
+import ReflectiveSheenCard from "../ui/ReflectiveSheen";
 import { EmptyState, LoadingState } from "../common/StateFeedback";
 
 export default function OwnerPropertiesSection({
@@ -36,9 +37,9 @@ export default function OwnerPropertiesSection({
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
           {properties.map((prop) => (
-            <div
+            <ReflectiveSheenCard
               key={prop._id}
-              className="rs-property-card-hover rounded-2xl p-5 space-y-3"
+              className="rounded-2xl p-5 space-y-3"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
@@ -85,7 +86,7 @@ export default function OwnerPropertiesSection({
                   </Link>
                 )}
               </div>
-            </div>
+            </ReflectiveSheenCard>
           ))}
         </div>
       )}

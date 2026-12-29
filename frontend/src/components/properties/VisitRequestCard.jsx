@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import { Calendar } from "lucide-react";
 import Button, { getButtonClasses } from "../ui/Button";
-import ReflectiveCard from "../ui/ReflectiveCard";
+import DatePickerField from "../ui/DatePickerField";
+import TimeWindowSelect from "../ui/TimeWindowSelect";
 
 export default function VisitRequestCard({
   user,
@@ -15,23 +16,7 @@ export default function VisitRequestCard({
 }) {
   return (
     <aside className="lg:col-span-4">
-      <div className="sticky top-20">
-        <ReflectiveCard
-          theme="roomsplits"
-          tint="#E8D2B5"
-          width="100%"
-          height="auto"
-          radius={24}
-          webcam={false}
-          enableTilt={false}
-          metalness={0.5}
-          roughness={0.38}
-          warp={0.3}
-          shine={0.55}
-          glare={0.42}
-          className="p-6"
-        >
-          <div className="space-y-4">
+      <div className="sticky top-20 rounded-3xl border border-[#E8D2B5] bg-white p-6 shadow-sm space-y-4">
         <h2 className="flex items-center gap-2 text-lg font-bold text-[#590907]">
           <Calendar className="h-5 w-5" />
           Request a Visit (₹9)
@@ -90,18 +75,16 @@ export default function VisitRequestCard({
               <label htmlFor="visit-preferred-date" className="block text-xs font-semibold text-[#2B1D1B]">
                 Preferred Visit Date
               </label>
-              <input
+              <DatePickerField
                 id="visit-preferred-date"
-                type="date"
                 required
                 value={visitForm.preferredDate}
-                onChange={(e) =>
+                onChange={(nextDate) =>
                   onVisitFormChange({
                     ...visitForm,
-                    preferredDate: e.target.value,
+                    preferredDate: nextDate,
                   })
                 }
-                className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#590907]/40"
               />
             </div>
 
@@ -109,22 +92,16 @@ export default function VisitRequestCard({
               <label htmlFor="visit-time-window" className="block text-xs font-semibold text-[#2B1D1B]">
                 Preferred Time Window
               </label>
-              <select
+              <TimeWindowSelect
                 id="visit-time-window"
                 value={visitForm.preferredTimeWindow}
-                onChange={(e) =>
+                onChange={(nextWindow) =>
                   onVisitFormChange({
                     ...visitForm,
-                    preferredTimeWindow: e.target.value,
+                    preferredTimeWindow: nextWindow,
                   })
                 }
-                className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#590907]/40"
-              >
-                <option value="10:00 AM - 12:00 PM">10:00 AM - 12:00 PM</option>
-                <option value="12:00 PM - 02:00 PM">12:00 PM - 02:00 PM</option>
-                <option value="03:00 PM - 05:00 PM">03:00 PM - 05:00 PM</option>
-                <option value="05:00 PM - 07:00 PM">05:00 PM - 07:00 PM</option>
-              </select>
+              />
             </div>
 
             <div>
@@ -159,8 +136,6 @@ export default function VisitRequestCard({
             </Button>
           </form>
           )}
-          </div>
-        </ReflectiveCard>
       </div>
     </aside>
   );

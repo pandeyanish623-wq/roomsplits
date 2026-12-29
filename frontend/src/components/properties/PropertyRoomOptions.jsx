@@ -1,5 +1,6 @@
 import { BedDouble } from "lucide-react";
 import Button from "../ui/Button";
+import DatePickerField from "../ui/DatePickerField";
 
 export default function PropertyRoomOptions({
   rooms,
@@ -106,13 +107,12 @@ export default function PropertyRoomOptions({
               <label htmlFor="booking-move-in-date" className="block text-xs font-semibold">
                 Move-in Date
               </label>
-              <input
+              <DatePickerField
                 id="booking-move-in-date"
-                type="date"
                 required
                 value={moveInDate}
-                onChange={(e) => onMoveInDateChange(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-[#E8D2B5] bg-white px-3 py-1.5 text-xs"
+                onChange={onMoveInDateChange}
+                className="bg-white"
               />
             </div>
             <div>

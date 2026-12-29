@@ -5,6 +5,7 @@ import api from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
 import NotificationCenter from "../../components/common/NotificationCenter";
 import Button, { getButtonClasses } from "../../components/ui/Button";
+import ReflectiveSheenCard from "../../components/ui/ReflectiveSheen";
 import {
   EmptyState,
   ErrorState,
@@ -155,9 +156,9 @@ export default function TenantDashboardPage() {
         ) : (
           <div className="space-y-3">
             {invitations.map((inv) => (
-              <div
+              <ReflectiveSheenCard
                 key={inv._id}
-                className="rs-property-card-hover flex flex-col justify-between gap-3 rounded-2xl p-5 sm:flex-row sm:items-center"
+                className="flex flex-col justify-between gap-3 rounded-2xl p-5 sm:flex-row sm:items-center"
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
@@ -199,7 +200,7 @@ export default function TenantDashboardPage() {
                     </Button>
                   </div>
                 )}
-              </div>
+              </ReflectiveSheenCard>
             ))}
           </div>
         )}
@@ -216,9 +217,9 @@ export default function TenantDashboardPage() {
         ) : (
           <div className="space-y-3">
             {bookingRequests.map((b) => (
-              <div
+              <ReflectiveSheenCard
                 key={b._id}
-                className="rs-property-card-hover flex flex-col justify-between gap-2 rounded-2xl p-4 sm:flex-row sm:items-center"
+                className="flex flex-col justify-between gap-2 rounded-2xl p-4 sm:flex-row sm:items-center"
               >
                 <div>
                   <p className="rs-property-card-title font-bold text-[#2B1D1B]">
@@ -233,7 +234,7 @@ export default function TenantDashboardPage() {
                 <span className="self-start rounded-full bg-[#E8D2B5]/70 px-2.5 py-0.5 text-[11px] font-semibold text-[#590907]">
                   {b.status}
                 </span>
-              </div>
+              </ReflectiveSheenCard>
             ))}
           </div>
         )}
@@ -254,9 +255,9 @@ export default function TenantDashboardPage() {
         ) : (
           <div className="space-y-3">
             {visits.map((v) => (
-              <div
+              <ReflectiveSheenCard
                 key={v._id}
-                className="rs-property-card-hover flex flex-col justify-between gap-3 rounded-2xl p-5 sm:flex-row sm:items-center"
+                className="flex flex-col justify-between gap-3 rounded-2xl p-5 sm:flex-row sm:items-center"
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
@@ -292,7 +293,7 @@ export default function TenantDashboardPage() {
                     Cancel Visit
                   </Button>
                 )}
-              </div>
+              </ReflectiveSheenCard>
             ))}
           </div>
         )}

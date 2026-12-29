@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import api from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
 import Button from "../../components/ui/Button";
+import BorderBeam from "../../components/ui/BorderBeam";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -41,7 +42,24 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="mx-auto max-w-md rounded-2xl border border-[#E8D2B5] bg-white p-6 shadow-xs sm:p-8">
+    <div className="relative mx-auto max-w-md overflow-hidden rounded-3xl border border-[#E8D2B5] bg-white p-6 shadow-xs sm:p-8">
+      <BorderBeam
+        size={160}
+        duration={8}
+        borderWidth={2}
+        borderRadius={24}
+        colorFrom="#590907"
+        colorTo="#D9B382"
+      />
+      <BorderBeam
+        size={120}
+        duration={8}
+        delay={4}
+        borderWidth={1.5}
+        borderRadius={24}
+        colorFrom="#8E2A25"
+        colorTo="#E8D2B5"
+      />
       <h1 className="text-2xl font-bold text-[#590907]">Welcome back</h1>
       <p className="mt-1 text-sm text-[#6B5B58]">
         Sign in to manage your visits, bookings, or properties.
@@ -68,7 +86,7 @@ export default function LoginPage() {
             value={form.email}
             onChange={(e) => setForm({ ...form, email: e.target.value })}
             placeholder="you@example.com"
-            className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:border-[#590907] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40"
+            className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:border-[#590907] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40"
           />
         </div>
 
@@ -94,7 +112,7 @@ export default function LoginPage() {
             value={form.password}
             onChange={(e) => setForm({ ...form, password: e.target.value })}
             placeholder="••••••••"
-            className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:border-[#590907] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40"
+            className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:border-[#590907] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40"
           />
         </div>
 

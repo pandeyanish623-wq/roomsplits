@@ -1,6 +1,7 @@
 import { Building2, FileText } from "lucide-react";
 import api from "../../services/api";
 import Button from "../ui/Button";
+import ReflectiveSheenCard from "../ui/ReflectiveSheen";
 import { EmptyState } from "../common/StateFeedback";
 
 export default function AdminPropertiesTab({
@@ -17,9 +18,9 @@ export default function AdminPropertiesTab({
         <EmptyState title="No properties submitted yet" />
       ) : (
         properties.map((p) => (
-          <div
+          <ReflectiveSheenCard
             key={p._id}
-            className="rs-property-card-hover rounded-2xl p-5 space-y-3"
+            className="rounded-2xl p-5 space-y-3"
           >
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
               <div>
@@ -134,7 +135,7 @@ export default function AdminPropertiesTab({
                 )}
               </div>
             )}
-          </div>
+          </ReflectiveSheenCard>
         ))
       )}
     </div>

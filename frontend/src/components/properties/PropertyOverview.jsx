@@ -1,26 +1,9 @@
 import { CheckCircle2, MapPin, ShieldCheck, Utensils } from "lucide-react";
 import { getButtonClasses } from "../ui/Button";
-import ReflectiveCard from "../ui/ReflectiveCard";
 
 export default function PropertyOverview({ property, mapUrl }) {
   return (
-    <ReflectiveCard
-      theme="roomsplits"
-      tint="#E8D2B5"
-      width="100%"
-      height="auto"
-      radius={24}
-      webcam={false}
-      enableTilt={true}
-      tiltStrength={1.8}
-      metalness={0.5}
-      roughness={0.38}
-      warp={0.35}
-      shine={0.55}
-      glare={0.38}
-      className="p-6"
-    >
-      <div className="space-y-4">
+    <div className="rounded-3xl border border-[#E8D2B5] bg-white p-6 shadow-sm space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
@@ -111,8 +94,7 @@ export default function PropertyOverview({ property, mapUrl }) {
               "Standard PG/Hostel visitor policy applies."}
           </p>
         </div>
-        </div>
       </div>
-    </ReflectiveCard>
+    </div>
   );
 }
