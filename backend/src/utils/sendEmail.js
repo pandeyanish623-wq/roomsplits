@@ -1,10 +1,58 @@
 const { createMailTransporter } = require("../config/mail");
 
 /**
- * Sends an email via Nodemailer (Google SMTP).
- * In development without SMTP credentials, logs the email summary to the console.
+ * Sends an email via Brevo's HTTP API (port 443, works on Render Free tier).
+ */
+const sendViaBrevo = async ({ to, subject, html, text }) => {
+  const apiKey = process.env.BREVO_API_KEY;
+  const senderEmail = process.env.BREVO_SENDER_EMAIL || process.env.SMTP_USER;
+  const senderName = process.env.BREVO_SENDER_NAME || "RoomSplits";
+
+  if (!senderEmail) {
+    throw new Error("BREVO_SENDER_EMAIL is not configured.");
+  }
+
+  const payload = {
+    sender: { name: senderName, email: senderEmail },
+    to: [{ email: to }],
+    subject,
+  };
+  if (html) payload.htmlContent = html;
+  if (text) payload.textContent = text;
+
+  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: {
+      accept: "application/json",
+      "content-type": "application/json",
+      "api-key": apiKey,
+    },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(10000),
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(
+      `Brevo API error (${response.status}): ${data.message || response.statusText}`
+    );
+  }
+
+  console.log(
+    `[Brevo] Email sent to ${to} | Subject: "${subject}" | messageId: ${data.messageId}`
+  );
+  return { delivered: true, messageId: data.messageId, provider: "brevo" };
+};
+
+/**
+ * Sends an email via Brevo HTTP API (when BREVO_API_KEY is set),
+ * falling back to Nodemailer SMTP or dev console output.
  */
 const sendEmail = async ({ to, subject, html, text }) => {
+  if (process.env.BREVO_API_KEY) {
+    return sendViaBrevo({ to, subject, html, text });
+  }
+
   const transporter = createMailTransporter();
 
   if (!transporter) {
