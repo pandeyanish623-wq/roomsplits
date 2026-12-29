@@ -1,4 +1,6 @@
+import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
+import Button from "../ui/Button";
 
 export default function AdminActionModal({
   actionModal,
@@ -8,55 +10,97 @@ export default function AdminActionModal({
   onClose,
   onSubmit,
 }) {
+  const dialogRef = useRef(null);
+  const previousFocusRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  const isOpen = Boolean(actionModal);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    previousFocusRef.current = document.activeElement;
+    dialogRef.current?.focus();
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") onCloseRef.current?.();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      if (
+        previousFocusRef.current &&
+        previousFocusRef.current.isConnected &&
+        typeof previousFocusRef.current.focus === "function"
+      ) {
+        previousFocusRef.current.focus();
+      }
+    };
+  }, [isOpen]);
+
   if (!actionModal) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+    <div
+      ref={dialogRef}
+      tabIndex={-1}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="admin-action-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 focus:outline-none"
+    >
       <form
         onSubmit={onSubmit}
         className="w-full max-w-md rounded-2xl border border-[#E8D2B5] bg-white p-6 shadow-lg space-y-4"
       >
         <div className="flex items-center justify-between">
-          <h3 className="text-base font-bold text-[#590907]">
+          <h3 id="admin-action-modal-title" className="text-base font-bold text-[#590907]">
             {actionModal.title}
           </h3>
-          <button
+          <Button
             type="button"
+            variant="icon"
+            size="sm"
             onClick={onClose}
-            className="rounded-lg p-1 text-[#6B5B58] hover:bg-[#FAF7F2]"
+            aria-label="Close modal"
+            className="bg-transparent text-[#6B5B58] hover:bg-[#FAF7F2]"
           >
             <X className="h-4 w-4" />
-          </button>
+          </Button>
         </div>
         <div>
-          <label className="block text-xs font-semibold text-[#2B1D1B]">
+          <label htmlFor="admin-action-remarks" className="block text-xs font-semibold text-[#2B1D1B]">
             {actionModal.kind === "suspend"
               ? "Reason / Note"
               : "Admin Remarks (optional)"}
           </label>
           <textarea
+            id="admin-action-remarks"
             rows={3}
             value={modalText}
             onChange={(e) => onModalTextChange(e.target.value)}
             placeholder="Enter remarks..."
-            className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3 py-2 text-xs"
+            className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40"
           />
         </div>
         <div className="flex justify-end gap-2">
-          <button
+          <Button
             type="button"
+            variant="secondary"
+            size="sm"
             onClick={onClose}
-            className="rounded-xl border border-[#E8D2B5] px-4 py-2 text-xs font-semibold text-[#6B5B58]"
+            className="border-[#E8D2B5] text-[#6B5B58]"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             type="submit"
-            disabled={submittingAction}
-            className="rounded-xl bg-[#590907] px-4 py-2 text-xs font-semibold text-white hover:bg-[#420605] disabled:opacity-60"
+            variant="primary"
+            size="sm"
+            isLoading={submittingAction}
           >
             {submittingAction ? "Saving..." : "Confirm"}
-          </button>
+          </Button>
         </div>
       </form>
     </div>

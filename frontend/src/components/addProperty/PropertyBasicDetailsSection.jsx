@@ -3,8 +3,11 @@ export default function PropertyBasicDetailsSection({ form, onChange }) {
     <>
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="sm:col-span-2">
-          <label className="block text-xs font-semibold">Property Name</label>
+          <label htmlFor="prop-name" className="block text-xs font-semibold">
+            Property Name
+          </label>
           <input
+            id="prop-name"
             type="text"
             required
             value={form.name}
@@ -13,8 +16,11 @@ export default function PropertyBasicDetailsSection({ form, onChange }) {
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold">Category</label>
+          <label htmlFor="prop-category" className="block text-xs font-semibold">
+            Category
+          </label>
           <select
+            id="prop-category"
             value={form.category}
             onChange={(e) => onChange({ ...form, category: e.target.value })}
             className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3 py-2 text-sm"
@@ -27,8 +33,11 @@ export default function PropertyBasicDetailsSection({ form, onChange }) {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="block text-xs font-semibold">Occupancy</label>
+          <label htmlFor="prop-occupancy" className="block text-xs font-semibold">
+            Occupancy
+          </label>
           <select
+            id="prop-occupancy"
             value={form.occupancyCategory}
             onChange={(e) =>
               onChange({ ...form, occupancyCategory: e.target.value })
@@ -41,10 +50,11 @@ export default function PropertyBasicDetailsSection({ form, onChange }) {
           </select>
         </div>
         <div>
-          <label className="block text-xs font-semibold">
+          <label htmlFor="prop-amenities" className="block text-xs font-semibold">
             Amenities (comma separated)
           </label>
           <input
+            id="prop-amenities"
             type="text"
             value={form.amenities}
             onChange={(e) => onChange({ ...form, amenities: e.target.value })}
@@ -54,8 +64,11 @@ export default function PropertyBasicDetailsSection({ form, onChange }) {
       </div>
 
       <div>
-        <label className="block text-xs font-semibold">Description</label>
+        <label htmlFor="prop-description" className="block text-xs font-semibold">
+          Description
+        </label>
         <textarea
+          id="prop-description"
           rows={3}
           required
           value={form.description}

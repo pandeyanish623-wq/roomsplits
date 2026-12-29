@@ -30,7 +30,7 @@ export default function OwnerPaymentsSection({ payments }) {
                   <td className="px-4 py-3">{p.userId?.fullName || "-"}</td>
                   <td className="px-4 py-3">{p.propertyId?.name || "-"}</td>
                   <td className="px-4 py-3">{p.purpose}</td>
-                  <td className="px-4 py-3 font-semibold">₹{p.amount}</td>
+                  <td className="px-4 py-3 font-semibold tabular-nums">₹{p.amount}</td>
                   <td className="px-4 py-3">{p.status}</td>
                 </tr>
               ))}

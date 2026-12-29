@@ -1,214 +1,187 @@
-import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-import {
-  Building2,
-  Compass,
-  LogOut,
-  Menu,
-  User as UserIcon,
-  UserPlus,
-  X,
-} from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { motion } from "motion/react";
+import { Building2, Compass, Home, Menu, X } from "lucide-react";
 import { BRAND_CONFIG } from "../../config/brandConfig";
+import api from "../../services/api";
+import Button, { getButtonClasses } from "../ui/Button";
+import { APPLE_SPRING } from "../ui/motionConfig";
+import ProfileMenu from "./ProfileMenu";
+
+const CATEGORY_TABS = [
+  { id: "all", label: "All", to: "/", category: "", icon: Compass },
+  { id: "pg", label: "PG / Rooms", to: "/?category=PG", category: "PG", icon: Home },
+  {
+    id: "hostel",
+    label: "Hostels",
+    to: "/?category=Hostel",
+    category: "Hostel",
+    icon: Building2,
+  },
+];
 
 export default function Navbar({
   brandName = BRAND_CONFIG.brandName,
   logoUrl = BRAND_CONFIG.logoUrl,
   logoAlt = BRAND_CONFIG.logoAlt,
-  links = BRAND_CONFIG.publicLinks,
   user = null,
-  onLogout,
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
   const { pathname } = useLocation();
+  const [searchParams] = useSearchParams();
+  const activeCategory = searchParams.get("category") || "";
 
-  const dashboardPath =
-    user?.role === "owner"
-      ? "/owner/dashboard"
-      : user?.role === "admin"
-      ? "/admin/dashboard"
-      : "/tenant/dashboard";
+  useEffect(() => {
+    if (!user) {
+      setUnreadCount(0);
+      return;
+    }
+    let cancelled = false;
+    api
+      .get("/notifications/my")
+      .then((res) => {
+        if (!cancelled) {
+          setUnreadCount(res.data?.data?.unreadCount || 0);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setUnreadCount(0);
+      });
 
-  const getLinkIcon = (to) => {
-    if (to === "/") return Compass;
-    return Building2;
-  };
+    return () => {
+      cancelled = true;
+    };
+  }, [user, pathname]);
+
+  const listPropertyPath =
+    user?.role === "owner" ? "/owner/properties/new" : "/register";
+
+  const isBrowsePage = pathname === "/";
 
   return (
-    <header className="sticky top-0 z-30 bg-[#590907] text-white shadow-sm">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <Link to="/" className="-ml-1.5 flex shrink-0 items-center gap-0.5">
+    <header className="sticky top-0 z-30 bg-[var(--rs-burgundy)] text-white shadow-sm">
+      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-5 py-3 sm:px-8 lg:px-10">
+        {/* Left: Brand Logo */}
+        <Link
+          to="/"
+          className="flex shrink-0 items-center gap-1.5 rounded-lg py-0.5 pr-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-cream-beige)]"
+        >
           {logoUrl ? (
             <>
               <img
                 src={logoUrl}
                 alt={logoAlt}
-                className="h-9 w-auto object-contain"
+                className="h-8 w-auto shrink-0 object-contain sm:h-9"
               />
-              <span className="text-xl font-bold tracking-tight text-white">
+              <span className="text-xl font-bold tracking-tight text-white sm:text-[22px]">
                 {brandName}
               </span>
             </>
           ) : (
-            <span className="text-xl font-bold tracking-tight text-white">
+            <span className="text-xl font-bold tracking-tight text-white sm:text-[22px]">
               {brandName}
             </span>
           )}
         </Link>
 
-        {/* Desktop Center Pill Navigation */}
-        <nav className="hidden items-center gap-1 rounded-full border border-white/15 bg-[#420605]/80 p-1 md:flex">
-          {links.map((item) => {
-            const isActive =
-              item.to === "/"
-                ? pathname === "/" || pathname.startsWith("/properties/")
-                : pathname.startsWith(item.to);
+        {/* Center: Category Tabs with Sliding Underline */}
+        <nav
+          aria-label="Property categories"
+          className="hidden items-center gap-6 md:flex"
+        >
+          {CATEGORY_TABS.map((tab) => {
+            const isActive = isBrowsePage && activeCategory === tab.category;
             return (
               <Link
-                key={item.to}
-                to={item.to}
-                className={`rounded-full px-4 py-1.5 text-xs transition ${
+                key={tab.id}
+                to={tab.to}
+                className={`relative rounded-md px-1 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-cream-beige)] ${
                   isActive
-                    ? "bg-[#E8D2B5] font-semibold text-[#590907] shadow-xs"
-                    : "font-medium text-white/90 hover:text-[#E8D2B5]"
+                    ? "font-semibold text-[var(--rs-cream-beige)]"
+                    : "font-medium text-white/80 hover:text-white"
                 }`}
               >
-                {item.label}
+                {tab.label}
+                {isActive && (
+                  <motion.span
+                    layoutId="navbar-active-tab"
+                    transition={APPLE_SPRING}
+                    className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-[var(--rs-cream-beige)]"
+                  />
+                )}
               </Link>
             );
           })}
         </nav>
 
-        {/* Desktop Right Auth Actions */}
-        <div className="hidden items-center gap-3 md:flex">
-          {user ? (
-            <>
-              <Link
-                to={dashboardPath}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-white/20"
-              >
-                <UserIcon className="h-3.5 w-3.5" />
-                <span>{user.fullName.split(" ")[0]}</span>
-              </Link>
-              <button
-                type="button"
-                onClick={onLogout}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#E8D2B5] px-4 py-1.5 text-xs font-semibold text-[#590907] transition hover:bg-[#dfc39f]"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                <span>Logout</span>
-              </button>
-            </>
-          ) : (
-            <>
-              <Link
-                to="/login"
-                className="px-3 py-1.5 text-xs font-medium text-white/90 transition hover:text-[#E8D2B5]"
-              >
-                Login
-              </Link>
-              <Link
-                to="/register"
-                className="rounded-full bg-[#E8D2B5] px-4 py-1.5 text-xs font-semibold text-[#590907] transition hover:bg-[#dfc39f]"
-              >
-                Register
-              </Link>
-            </>
-          )}
-        </div>
+        {/* Right: List Property + Settings/Account Gear Menu + Mobile Category Drawer */}
+        <div className="flex items-center gap-2">
+          <Link
+            to={listPropertyPath}
+            className={getButtonClasses({
+              variant: "ghost",
+              size: "sm",
+              pill: true,
+              className:
+                "hidden md:inline-flex text-white hover:bg-white/15 hover:text-white focus-visible:ring-[var(--rs-cream-beige)] focus-visible:ring-offset-[var(--rs-burgundy)]",
+            })}
+          >
+            List your property
+          </Link>
 
-        {/* Mobile Triple-Line Menu Toggle */}
-        <button
-          type="button"
-          aria-label="Toggle navigation menu"
-          onClick={() => setMenuOpen((prev) => !prev)}
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-[#E8D2B5] text-[#590907] shadow-xs transition hover:bg-[#dfc39f] md:hidden"
-        >
-          {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+          <ProfileMenu unreadCount={unreadCount} />
+
+          {/* Mobile Category & Navigation Drawer Toggle */}
+          <Button
+            variant="icon"
+            size="sm"
+            aria-label="Toggle navigation menu"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((prev) => !prev)}
+            className="h-11 w-11 bg-[var(--rs-cream-beige)] text-[var(--rs-burgundy)] hover:bg-[#dfc39f] focus-visible:ring-[var(--rs-cream-beige)] focus-visible:ring-offset-[var(--rs-burgundy)] md:hidden"
+          >
+            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </Button>
+        </div>
       </div>
 
-      {/* Mobile & Tablet Triple-Line Drawer (Warm Cream Pill Bar) */}
+      {/* Mobile & Tablet Category Drawer */}
       {menuOpen && (
         <div className="px-3 pb-3 md:hidden">
-          <div className="grid grid-cols-2 gap-2 rounded-2xl bg-[#E8D2B5] p-2.5 shadow-md sm:grid-cols-4">
-            {links.map((item) => {
-              const Icon = getLinkIcon(item.to);
-              const isActive =
-                item.to === "/"
-                  ? pathname === "/" || pathname.startsWith("/properties/")
-                  : pathname.startsWith(item.to);
+          <div className="grid grid-cols-2 gap-2 rounded-2xl bg-[var(--rs-cream-beige)] p-2.5 shadow-md sm:grid-cols-4">
+            {CATEGORY_TABS.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = isBrowsePage && activeCategory === tab.category;
               return (
                 <Link
-                  key={item.to}
-                  to={item.to}
+                  key={tab.id}
+                  to={tab.to}
                   onClick={() => setMenuOpen(false)}
-                  className={`flex flex-col items-center justify-center gap-1 rounded-xl px-3 py-2.5 text-xs font-semibold transition ${
+                  className={`flex flex-col items-center justify-center gap-1 rounded-xl px-3 py-2.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)] ${
                     isActive
-                      ? "bg-[#590907] text-white shadow-xs"
-                      : "text-[#4A2B29] hover:bg-[#590907]/10"
+                      ? "bg-[var(--rs-burgundy)] text-white shadow-xs"
+                      : "text-[#4A2B29] hover:bg-[var(--rs-burgundy)]/10"
                   }`}
                 >
                   <Icon className="h-4 w-4" />
-                  <span>{item.label}</span>
+                  <span>{tab.label}</span>
                 </Link>
               );
             })}
 
-            {user ? (
-              <>
-                <Link
-                  to={dashboardPath}
-                  onClick={() => setMenuOpen(false)}
-                  className={`flex flex-col items-center justify-center gap-1 rounded-xl px-3 py-2.5 text-xs font-semibold transition ${
-                    pathname.startsWith(dashboardPath)
-                      ? "bg-[#590907] text-white shadow-xs"
-                      : "text-[#4A2B29] hover:bg-[#590907]/10"
-                  }`}
-                >
-                  <UserIcon className="h-4 w-4" />
-                  <span>{user.fullName.split(" ")[0]}</span>
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    onLogout?.();
-                  }}
-                  className="flex flex-col items-center justify-center gap-1 rounded-xl px-3 py-2.5 text-xs font-semibold text-[#590907] transition hover:bg-[#590907]/10"
-                >
-                  <LogOut className="h-4 w-4" />
-                  <span>Logout</span>
-                </button>
-              </>
-            ) : (
-              <>
-                <Link
-                  to="/login"
-                  onClick={() => setMenuOpen(false)}
-                  className={`flex flex-col items-center justify-center gap-1 rounded-xl px-3 py-2.5 text-xs font-semibold transition ${
-                    pathname === "/login"
-                      ? "bg-[#590907] text-white shadow-xs"
-                      : "text-[#4A2B29] hover:bg-[#590907]/10"
-                  }`}
-                >
-                  <UserIcon className="h-4 w-4" />
-                  <span>Login</span>
-                </Link>
-                <Link
-                  to="/register"
-                  onClick={() => setMenuOpen(false)}
-                  className={`flex flex-col items-center justify-center gap-1 rounded-xl px-3 py-2.5 text-xs font-semibold transition ${
-                    pathname === "/register"
-                      ? "bg-[#590907] text-white shadow-xs"
-                      : "text-[#4A2B29] hover:bg-[#590907]/10"
-                  }`}
-                >
-                  <UserPlus className="h-4 w-4" />
-                  <span>Register</span>
-                </Link>
-              </>
-            )}
+            <Link
+              to={listPropertyPath}
+              onClick={() => setMenuOpen(false)}
+              className={`flex flex-col items-center justify-center gap-1 rounded-xl px-3 py-2.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)] ${
+                pathname.startsWith("/owner/")
+                  ? "bg-[var(--rs-burgundy)] text-white shadow-xs"
+                  : "text-[#4A2B29] hover:bg-[var(--rs-burgundy)]/10"
+              }`}
+            >
+              <Building2 className="h-4 w-4" />
+              <span>List Property</span>
+            </Link>
           </div>
         </div>
       )}

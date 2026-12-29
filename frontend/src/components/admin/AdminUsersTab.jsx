@@ -1,3 +1,5 @@
+import Button from "../ui/Button";
+
 export default function AdminUsersTab({ users, onOpenActionModal }) {
   return (
     <div className="overflow-x-auto rounded-2xl border border-[#E8D2B5] bg-white">
@@ -22,8 +24,10 @@ export default function AdminUsersTab({ users, onOpenActionModal }) {
               </td>
               <td className="px-4 py-3">
                 {u.role !== "admin" && (
-                  <button
+                  <Button
                     type="button"
+                    variant="secondary"
+                    size="sm"
                     onClick={() =>
                       onOpenActionModal({
                         kind: "suspend",
@@ -34,10 +38,10 @@ export default function AdminUsersTab({ users, onOpenActionModal }) {
                         defaultText: u.isSuspended ? "" : "Policy violation",
                       })
                     }
-                    className="rounded-lg border border-[#E8D2B5] px-2.5 py-1 font-semibold text-[#590907] hover:bg-[#FAF7F2]"
+                    className="border-[#E8D2B5] text-[#590907]"
                   >
                     {u.isSuspended ? "Unsuspend" : "Suspend"}
-                  </button>
+                  </Button>
                 )}
               </td>
             </tr>

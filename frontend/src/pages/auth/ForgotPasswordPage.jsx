@@ -1,5 +1,6 @@
 import { useState } from "react";
 import api from "../../services/api";
+import Button from "../../components/ui/Button";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -44,18 +45,21 @@ export default function ForgotPasswordPage() {
         <input
           type="email"
           required
+          aria-label="Email Address"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@example.com"
-          className="w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:border-[#590907] focus:outline-none"
+          className="w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:border-[#590907] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40"
         />
-        <button
+        <Button
           type="submit"
-          disabled={submitting}
-          className="w-full rounded-xl bg-[#590907] py-2.5 text-sm font-semibold text-white transition hover:bg-[#420605]"
+          variant="primary"
+          size="md"
+          isLoading={submitting}
+          className="w-full"
         >
           {submitting ? "Sending..." : "Send Reset Link"}
-        </button>
+        </Button>
       </form>
     </div>
   );

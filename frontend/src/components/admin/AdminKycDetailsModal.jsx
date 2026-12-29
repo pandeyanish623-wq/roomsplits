@@ -1,19 +1,56 @@
+import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import api from "../../services/api";
+import Button from "../ui/Button";
 
 export default function AdminKycDetailsModal({
   selectedKyc,
   onClose,
   onOpenActionModal,
 }) {
+  const dialogRef = useRef(null);
+  const previousFocusRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  const isOpen = Boolean(selectedKyc);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    previousFocusRef.current = document.activeElement;
+    dialogRef.current?.focus();
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") onCloseRef.current?.();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      if (
+        previousFocusRef.current &&
+        previousFocusRef.current.isConnected &&
+        typeof previousFocusRef.current.focus === "function"
+      ) {
+        previousFocusRef.current.focus();
+      }
+    };
+  }, [isOpen]);
+
   if (!selectedKyc) return null;
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/45 p-4">
+    <div
+      ref={dialogRef}
+      tabIndex={-1}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="admin-kyc-modal-title"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-black/45 p-4 focus:outline-none"
+    >
       <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#E8D2B5] bg-white p-6 shadow-xl space-y-5">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h3 className="text-lg font-bold text-[#590907]">
+            <h3 id="admin-kyc-modal-title" className="text-lg font-bold text-[#590907]">
               Owner KYC Details — {selectedKyc.legalName}
             </h3>
             <p className="text-xs text-[#6B5B58]">
@@ -27,13 +64,16 @@ export default function AdminKycDetailsModal({
                 : "-"}
             </p>
           </div>
-          <button
+          <Button
             type="button"
+            variant="icon"
+            size="sm"
             onClick={onClose}
-            className="rounded-lg p-1 text-[#6B5B58] hover:bg-[#FAF7F2]"
+            aria-label="Close KYC details"
+            className="bg-transparent text-[#6B5B58] hover:bg-[#FAF7F2]"
           >
             <X className="h-4 w-4" />
-          </button>
+          </Button>
         </div>
 
         <div className="grid gap-3 rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] p-4 text-xs sm:grid-cols-2">
@@ -125,6 +165,8 @@ export default function AdminKycDetailsModal({
                         <img
                           src={fileUrl}
                           alt={item.label}
+                          loading="lazy"
+                          decoding="async"
                           className="h-28 w-full rounded-lg border border-[#E8D2B5] bg-white object-cover"
                           onError={(e) => {
                             e.currentTarget.style.display = "none";
@@ -150,8 +192,10 @@ export default function AdminKycDetailsModal({
         </div>
 
         <div className="flex flex-wrap justify-end gap-2 border-t border-[#E8D2B5] pt-4">
-          <button
+          <Button
             type="button"
+            variant="primary"
+            size="sm"
             onClick={() => {
               const target = selectedKyc;
               onClose();
@@ -162,12 +206,14 @@ export default function AdminKycDetailsModal({
                 title: `Verify KYC for ${target.legalName}`,
               });
             }}
-            className="rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
+            className="bg-emerald-700 hover:bg-emerald-800"
           >
             Approve KYC
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="secondary"
+            size="sm"
             onClick={() => {
               const target = selectedKyc;
               onClose();
@@ -178,12 +224,14 @@ export default function AdminKycDetailsModal({
                 title: `Request KYC Correction — ${target.legalName}`,
               });
             }}
-            className="rounded-lg bg-[#E8D2B5] px-3.5 py-2 text-xs font-semibold text-[#590907]"
+            className="border-transparent bg-[#E8D2B5] text-[#590907] hover:bg-[#DEC29E]"
           >
             Request Correction
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="danger"
+            size="sm"
             onClick={() => {
               const target = selectedKyc;
               onClose();
@@ -194,10 +242,10 @@ export default function AdminKycDetailsModal({
                 title: `Reject KYC — ${target.legalName}`,
               });
             }}
-            className="rounded-lg bg-red-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-red-700"
+            className="bg-red-600 hover:bg-red-700"
           >
             Reject KYC
-          </button>
+          </Button>
         </div>
       </div>
     </div>

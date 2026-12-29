@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import api from "../../services/api";
+import Button from "../../components/ui/Button";
 
 export default function ResetPasswordPage() {
   const [searchParams] = useSearchParams();
@@ -38,18 +39,21 @@ export default function ResetPasswordPage() {
           type="password"
           required
           minLength={8}
+          aria-label="New password"
           value={newPassword}
           onChange={(e) => setNewPassword(e.target.value)}
           placeholder="New password (min 8 chars)"
-          className="w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:border-[#590907] focus:outline-none"
+          className="w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:border-[#590907] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40"
         />
-        <button
+        <Button
           type="submit"
-          disabled={submitting}
-          className="w-full rounded-xl bg-[#590907] py-2.5 text-sm font-semibold text-white transition hover:bg-[#420605]"
+          variant="primary"
+          size="md"
+          isLoading={submitting}
+          className="w-full"
         >
           {submitting ? "Updating..." : "Update Password"}
-        </button>
+        </Button>
       </form>
     </div>
   );

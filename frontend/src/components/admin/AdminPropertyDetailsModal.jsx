@@ -1,11 +1,41 @@
+import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import api from "../../services/api";
+import Button from "../ui/Button";
 
 export default function AdminPropertyDetailsModal({
   selectedPropertyDetails,
   onClose,
   onOpenActionModal,
 }) {
+  const dialogRef = useRef(null);
+  const previousFocusRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  const isOpen = Boolean(selectedPropertyDetails);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    previousFocusRef.current = document.activeElement;
+    dialogRef.current?.focus();
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") onCloseRef.current?.();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      if (
+        previousFocusRef.current &&
+        previousFocusRef.current.isConnected &&
+        typeof previousFocusRef.current.focus === "function"
+      ) {
+        previousFocusRef.current.focus();
+      }
+    };
+  }, [isOpen]);
+
   if (!selectedPropertyDetails) return null;
 
   const {
@@ -19,11 +49,18 @@ export default function AdminPropertyDetailsModal({
   const lat = coords[1];
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/45 p-4">
+    <div
+      ref={dialogRef}
+      tabIndex={-1}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="admin-property-modal-title"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-black/45 p-4 focus:outline-none"
+    >
       <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-[#E8D2B5] bg-white p-6 shadow-xl space-y-5">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h3 className="text-lg font-bold text-[#590907]">
+            <h3 id="admin-property-modal-title" className="text-lg font-bold text-[#590907]">
               {p.name} ({p.category} &bull; {p.occupancyCategory})
             </h3>
             <p className="text-xs text-[#6B5B58]">
@@ -33,13 +70,16 @@ export default function AdminPropertyDetailsModal({
               </span>
             </p>
           </div>
-          <button
+          <Button
             type="button"
+            variant="icon"
+            size="sm"
             onClick={onClose}
-            className="rounded-lg p-1 text-[#6B5B58] hover:bg-[#FAF7F2]"
+            aria-label="Close property details"
+            className="bg-transparent text-[#6B5B58] hover:bg-[#FAF7F2]"
           >
             <X className="h-4 w-4" />
-          </button>
+          </Button>
         </div>
 
         <div className="grid gap-3 rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] p-4 text-xs sm:grid-cols-2">
@@ -128,6 +168,8 @@ export default function AdminPropertyDetailsModal({
                   <img
                     src={photo.url}
                     alt={`${p.name} ${idx + 1}`}
+                    loading="lazy"
+                    decoding="async"
                     className="h-24 w-full rounded-lg border border-[#E8D2B5] object-cover"
                   />
                 </a>
@@ -157,11 +199,11 @@ export default function AdminPropertyDetailsModal({
                   {rooms.map((r) => (
                     <tr key={r._id}>
                       <td className="px-3 py-2 font-medium">{r.roomType}</td>
-                      <td className="px-3 py-2">
+                      <td className="px-3 py-2 tabular-nums">
                         {r.availableBeds} / {r.totalBeds}
                       </td>
-                      <td className="px-3 py-2">₹{r.monthlyRent}</td>
-                      <td className="px-3 py-2">₹{r.securityDeposit || 0}</td>
+                      <td className="px-3 py-2 tabular-nums">₹{r.monthlyRent}</td>
+                      <td className="px-3 py-2 tabular-nums">₹{r.securityDeposit || 0}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -203,8 +245,10 @@ export default function AdminPropertyDetailsModal({
         </div>
 
         <div className="flex flex-wrap justify-end gap-2 border-t border-[#E8D2B5] pt-4">
-          <button
+          <Button
             type="button"
+            variant="primary"
+            size="sm"
             onClick={() => {
               onClose();
               onOpenActionModal({
@@ -214,12 +258,14 @@ export default function AdminPropertyDetailsModal({
                 title: `Approve & Publish ${p.name}`,
               });
             }}
-            className="rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
+            className="bg-emerald-700 hover:bg-emerald-800"
           >
             Approve &amp; Publish
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="secondary"
+            size="sm"
             onClick={() => {
               onClose();
               onOpenActionModal({
@@ -229,12 +275,14 @@ export default function AdminPropertyDetailsModal({
                 title: `Request Property Correction — ${p.name}`,
               });
             }}
-            className="rounded-lg bg-[#E8D2B5] px-3.5 py-2 text-xs font-semibold text-[#590907]"
+            className="border-transparent bg-[#E8D2B5] text-[#590907] hover:bg-[#DEC29E]"
           >
             Request Correction
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="danger"
+            size="sm"
             onClick={() => {
               onClose();
               onOpenActionModal({
@@ -244,10 +292,10 @@ export default function AdminPropertyDetailsModal({
                 title: `Reject Property — ${p.name}`,
               });
             }}
-            className="rounded-lg bg-red-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-red-700"
+            className="bg-red-600 hover:bg-red-700"
           >
             Reject Property
-          </button>
+          </Button>
         </div>
       </div>
     </div>

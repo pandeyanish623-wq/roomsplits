@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Plus, ShieldCheck } from "lucide-react";
+import { getButtonClasses } from "../ui/Button";
 
 export default function OwnerKycBanner({ user, kyc, canListProperty }) {
   return (
@@ -15,7 +16,7 @@ export default function OwnerKycBanner({ user, kyc, canListProperty }) {
         {canListProperty ? (
           <Link
             to="/owner/properties/new"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#590907] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#420605]"
+            className={getButtonClasses({ variant: "primary", size: "md" })}
           >
             <Plus className="h-4 w-4" />
             Add Property
@@ -23,7 +24,7 @@ export default function OwnerKycBanner({ user, kyc, canListProperty }) {
         ) : (
           <Link
             to="/owner/kyc"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#590907] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#420605]"
+            className={getButtonClasses({ variant: "primary", size: "md" })}
           >
             <ShieldCheck className="h-4 w-4" />
             Complete KYC First

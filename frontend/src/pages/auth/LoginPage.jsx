@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
+import Button from "../../components/ui/Button";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -54,22 +55,29 @@ export default function LoginPage() {
 
       <form onSubmit={handleSubmit} className="mt-5 space-y-4">
         <div>
-          <label className="block text-xs font-semibold text-[#2B1D1B]">
+          <label
+            htmlFor="login-email"
+            className="block text-xs font-semibold text-[#2B1D1B]"
+          >
             Email Address
           </label>
           <input
+            id="login-email"
             type="email"
             required
             value={form.email}
             onChange={(e) => setForm({ ...form, email: e.target.value })}
             placeholder="you@example.com"
-            className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:border-[#590907] focus:outline-none"
+            className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:border-[#590907] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40"
           />
         </div>
 
         <div>
           <div className="flex items-center justify-between">
-            <label className="block text-xs font-semibold text-[#2B1D1B]">
+            <label
+              htmlFor="login-password"
+              className="block text-xs font-semibold text-[#2B1D1B]"
+            >
               Password
             </label>
             <Link
@@ -80,22 +88,25 @@ export default function LoginPage() {
             </Link>
           </div>
           <input
+            id="login-password"
             type="password"
             required
             value={form.password}
             onChange={(e) => setForm({ ...form, password: e.target.value })}
             placeholder="••••••••"
-            className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:border-[#590907] focus:outline-none"
+            className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:border-[#590907] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40"
           />
         </div>
 
-        <button
+        <Button
           type="submit"
-          disabled={submitting}
-          className="w-full rounded-xl bg-[#590907] py-2.5 text-sm font-semibold text-white transition hover:bg-[#420605] disabled:opacity-60"
+          variant="primary"
+          size="md"
+          isLoading={submitting}
+          className="w-full"
         >
           {submitting ? "Signing in..." : "Login"}
-        </button>
+        </Button>
       </form>
 
       <p className="mt-5 text-center text-xs text-[#6B5B58]">

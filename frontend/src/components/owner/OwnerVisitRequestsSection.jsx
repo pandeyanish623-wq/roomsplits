@@ -1,4 +1,5 @@
 import { Calendar } from "lucide-react";
+import Button from "../ui/Button";
 import { EmptyState } from "../common/StateFeedback";
 
 export default function OwnerVisitRequestsSection({
@@ -46,8 +47,10 @@ export default function OwnerVisitRequestsSection({
 
               {v.status === "Pending Owner Approval" && (
                 <div className="flex gap-2">
-                  <button
+                  <Button
                     type="button"
+                    variant="primary"
+                    size="sm"
                     onClick={() =>
                       onOpenDecision(
                         "visit",
@@ -56,12 +59,14 @@ export default function OwnerVisitRequestsSection({
                         `Approve visit for ${v.tenantId?.fullName}`
                       )
                     }
-                    className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
+                    className="bg-emerald-700 hover:bg-emerald-800"
                   >
                     Approve
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
+                    variant="danger"
+                    size="sm"
                     onClick={() =>
                       onOpenDecision(
                         "visit",
@@ -70,10 +75,10 @@ export default function OwnerVisitRequestsSection({
                         `Reject visit for ${v.tenantId?.fullName}`
                       )
                     }
-                    className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700"
+                    className="bg-red-600 hover:bg-red-700"
                   >
                     Reject
-                  </button>
+                  </Button>
                 </div>
               )}
             </div>

@@ -1,5 +1,6 @@
 import { Building2, FileText } from "lucide-react";
 import api from "../../services/api";
+import Button from "../ui/Button";
 import { EmptyState } from "../common/StateFeedback";
 
 export default function AdminPropertiesTab({
@@ -18,12 +19,12 @@ export default function AdminPropertiesTab({
         properties.map((p) => (
           <div
             key={p._id}
-            className="rounded-2xl border border-[#E8D2B5] bg-white p-5 space-y-3"
+            className="rs-property-card-hover rounded-2xl p-5 space-y-3"
           >
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="font-bold text-[#2B1D1B]">{p.name}</h3>
+                  <h3 className="rs-property-card-title font-bold text-[#2B1D1B]">{p.name}</h3>
                   <span className="rounded-full bg-[#E8D2B5]/60 px-2.5 py-0.5 text-[11px] font-semibold text-[#590907]">
                     {p.verificationStatus} / {p.listingStatus}
                   </span>
@@ -35,25 +36,31 @@ export default function AdminPropertiesTab({
               </div>
 
               <div className="flex flex-wrap gap-2">
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="sm"
                   onClick={() => onViewPropertyDetails(p._id)}
                   disabled={loadingPropertyDetails}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#E8D2B5] px-3 py-1.5 text-xs font-semibold text-[#590907] hover:bg-[#FAF7F2]"
+                  className="border-[#E8D2B5] text-[#590907]"
                 >
                   <Building2 className="h-3.5 w-3.5" />
                   {loadingPropertyDetails ? "Loading..." : "View Full Details"}
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="sm"
                   onClick={() => onViewPropertyDocs(p._id)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#E8D2B5] px-3 py-1.5 text-xs font-semibold text-[#590907]"
+                  className="border-[#E8D2B5] text-[#590907]"
                 >
                   <FileText className="h-3.5 w-3.5" />
                   View Docs
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant="primary"
+                  size="sm"
                   onClick={() =>
                     onOpenActionModal({
                       kind: "property",
@@ -62,12 +69,14 @@ export default function AdminPropertiesTab({
                       title: `Approve & Publish ${p.name}`,
                     })
                   }
-                  className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
+                  className="bg-emerald-700 hover:bg-emerald-800"
                 >
                   Approve &amp; Publish
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="sm"
                   onClick={() =>
                     onOpenActionModal({
                       kind: "property",
@@ -76,12 +85,14 @@ export default function AdminPropertiesTab({
                       title: `Request Property Correction — ${p.name}`,
                     })
                   }
-                  className="rounded-lg bg-[#E8D2B5] px-3 py-1.5 text-xs font-semibold text-[#590907]"
+                  className="border-transparent bg-[#E8D2B5] text-[#590907] hover:bg-[#DEC29E]"
                 >
                   Correction
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant="danger"
+                  size="sm"
                   onClick={() =>
                     onOpenActionModal({
                       kind: "property",
@@ -90,10 +101,10 @@ export default function AdminPropertiesTab({
                       title: `Reject Property — ${p.name}`,
                     })
                   }
-                  className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700"
+                  className="bg-red-600 hover:bg-red-700"
                 >
                   Reject
-                </button>
+                </Button>
               </div>
             </div>
 

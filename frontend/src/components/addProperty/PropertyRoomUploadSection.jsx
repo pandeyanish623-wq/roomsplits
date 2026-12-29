@@ -8,8 +8,11 @@ export default function PropertyRoomUploadSection({
     <>
       <div className="grid gap-4 sm:grid-cols-4">
         <div className="sm:col-span-2">
-          <label className="block text-xs font-semibold">Room Type</label>
+          <label htmlFor="prop-room-type" className="block text-xs font-semibold">
+            Room Type
+          </label>
           <input
+            id="prop-room-type"
             type="text"
             required
             value={form.roomType}
@@ -18,10 +21,11 @@ export default function PropertyRoomUploadSection({
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold">
+          <label htmlFor="prop-monthly-rent" className="block text-xs font-semibold">
             Monthly Rent (₹)
           </label>
           <input
+            id="prop-monthly-rent"
             type="number"
             required
             min={500}
@@ -33,10 +37,11 @@ export default function PropertyRoomUploadSection({
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold">
+          <label htmlFor="prop-security-deposit" className="block text-xs font-semibold">
             Security Deposit (₹)
           </label>
           <input
+            id="prop-security-deposit"
             type="number"
             required
             min={0}
@@ -51,10 +56,11 @@ export default function PropertyRoomUploadSection({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="block text-xs font-semibold">
+          <label htmlFor="prop-photos" className="block text-xs font-semibold">
             Property Photos (optional)
           </label>
           <input
+            id="prop-photos"
             type="file"
             multiple
             accept="image/jpeg,image/png,image/webp"
@@ -65,10 +71,11 @@ export default function PropertyRoomUploadSection({
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold">
+          <label htmlFor="prop-ownership-docs" className="block text-xs font-semibold">
             Ownership / Authorization Proof (PDF or Image)
           </label>
           <input
+            id="prop-ownership-docs"
             type="file"
             multiple
             required

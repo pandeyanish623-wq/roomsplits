@@ -1,4 +1,5 @@
 import { Compass } from "lucide-react";
+import Button from "../ui/Button";
 
 export default function PropertyAddressLocationSection({
   form,
@@ -10,8 +11,11 @@ export default function PropertyAddressLocationSection({
     <>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="block text-xs font-semibold">Address Line 1</label>
+          <label htmlFor="prop-line1" className="block text-xs font-semibold">
+            Address Line 1
+          </label>
           <input
+            id="prop-line1"
             type="text"
             required
             value={form.line1}
@@ -20,8 +24,11 @@ export default function PropertyAddressLocationSection({
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold">Locality</label>
+          <label htmlFor="prop-locality" className="block text-xs font-semibold">
+            Locality
+          </label>
           <input
+            id="prop-locality"
             type="text"
             required
             value={form.locality}
@@ -33,8 +40,11 @@ export default function PropertyAddressLocationSection({
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div>
-          <label className="block text-xs font-semibold">City</label>
+          <label htmlFor="prop-city" className="block text-xs font-semibold">
+            City
+          </label>
           <input
+            id="prop-city"
             type="text"
             required
             value={form.city}
@@ -43,8 +53,11 @@ export default function PropertyAddressLocationSection({
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold">State</label>
+          <label htmlFor="prop-state" className="block text-xs font-semibold">
+            State
+          </label>
           <input
+            id="prop-state"
             type="text"
             required
             value={form.state}
@@ -53,8 +66,11 @@ export default function PropertyAddressLocationSection({
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold">PIN Code</label>
+          <label htmlFor="prop-pin-code" className="block text-xs font-semibold">
+            PIN Code
+          </label>
           <input
+            id="prop-pin-code"
             type="text"
             required
             maxLength={6}
@@ -76,22 +92,26 @@ export default function PropertyAddressLocationSection({
               coordinates, or enter Latitude and Longitude manually.
             </p>
           </div>
-          <button
+          <Button
             type="button"
+            variant="primary"
+            size="sm"
             onClick={onUseCurrentLocation}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#590907] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#420605]"
           >
             <Compass className="h-3.5 w-3.5" />
             Use Current Location
-          </button>
+          </Button>
         </div>
         {geoStatus && (
           <p className="text-xs font-medium text-[#590907]">{geoStatus}</p>
         )}
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-xs font-semibold">Latitude</label>
+            <label htmlFor="prop-latitude" className="block text-xs font-semibold">
+              Latitude
+            </label>
             <input
+              id="prop-latitude"
               type="number"
               step="any"
               required
@@ -102,8 +122,11 @@ export default function PropertyAddressLocationSection({
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold">Longitude</label>
+            <label htmlFor="prop-longitude" className="block text-xs font-semibold">
+              Longitude
+            </label>
             <input
+              id="prop-longitude"
               type="number"
               step="any"
               required

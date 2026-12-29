@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../../services/api";
+import Button, { getButtonClasses } from "../../components/ui/Button";
 import PropertyBasicDetailsSection from "../../components/addProperty/PropertyBasicDetailsSection";
 import PropertyAddressLocationSection from "../../components/addProperty/PropertyAddressLocationSection";
 import PropertyRoomUploadSection from "../../components/addProperty/PropertyRoomUploadSection";
@@ -209,7 +210,7 @@ export default function AddPropertyPage() {
         <div className="flex flex-wrap gap-3">
           <Link
             to="/owner/kyc"
-            className="rounded-xl bg-[#590907] px-4 py-2 text-xs font-semibold text-white hover:bg-[#420605]"
+            className={getButtonClasses({ variant: "primary", size: "sm" })}
           >
             {kycStatus === "Not Submitted"
               ? "Submit Owner KYC"
@@ -217,7 +218,11 @@ export default function AddPropertyPage() {
           </Link>
           <Link
             to="/owner/dashboard"
-            className="rounded-xl border border-[#E8D2B5] px-4 py-2 text-xs font-semibold text-[#590907]"
+            className={getButtonClasses({
+              variant: "secondary",
+              size: "sm",
+              className: "border-[#E8D2B5] text-[#590907]",
+            })}
           >
             Back to Dashboard
           </Link>
@@ -265,15 +270,17 @@ export default function AddPropertyPage() {
           onTermsAcceptedChange={setTermsAccepted}
         />
 
-        <button
+        <Button
           type="submit"
-          disabled={submitting}
-          className="w-full rounded-xl bg-[#590907] py-2.5 text-sm font-semibold text-white transition hover:bg-[#420605] disabled:opacity-60"
+          variant="primary"
+          size="md"
+          isLoading={submitting}
+          className="w-full"
         >
           {submitting
             ? "Submitting Property..."
             : "Submit Property for Admin Review"}
-        </button>
+        </Button>
       </form>
     </div>
   );

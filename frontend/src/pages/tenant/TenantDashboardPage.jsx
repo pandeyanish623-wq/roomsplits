@@ -4,6 +4,7 @@ import { Calendar, CheckCircle2, CreditCard, Home } from "lucide-react";
 import api from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
 import NotificationCenter from "../../components/common/NotificationCenter";
+import Button, { getButtonClasses } from "../../components/ui/Button";
 import {
   EmptyState,
   ErrorState,
@@ -110,7 +111,7 @@ export default function TenantDashboardPage() {
         </div>
         <Link
           to="/"
-          className="rounded-xl bg-[#590907] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#420605]"
+          className={getButtonClasses({ variant: "primary", size: "md" })}
         >
           Browse Properties
         </Link>
@@ -128,13 +129,15 @@ export default function TenantDashboardPage() {
             <strong>₹{pendingBookingOrder.amount}</strong> &bull; Mode:{" "}
             <strong>{pendingBookingOrder.mode}</strong>
           </p>
-          <button
+          <Button
             type="button"
+            variant="primary"
+            size="sm"
             onClick={handleVerifyBookingPayment}
-            className="rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
+            className="bg-emerald-700 hover:bg-emerald-800"
           >
             Complete &amp; Verify Booking Payment
-          </button>
+          </Button>
         </div>
       )}
 
@@ -154,11 +157,11 @@ export default function TenantDashboardPage() {
             {invitations.map((inv) => (
               <div
                 key={inv._id}
-                className="flex flex-col justify-between gap-3 rounded-2xl border border-[#E8D2B5] bg-white p-5 sm:flex-row sm:items-center"
+                className="rs-property-card-hover flex flex-col justify-between gap-3 rounded-2xl p-5 sm:flex-row sm:items-center"
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <h3 className="font-bold text-[#2B1D1B]">
+                    <h3 className="rs-property-card-title font-bold text-[#2B1D1B]">
                       {inv.propertyId?.name} ({inv.roomId?.roomType})
                     </h3>
                     <span className="rounded-full bg-[#E8D2B5]/70 px-2.5 py-0.5 text-[11px] font-semibold text-[#590907]">
@@ -176,20 +179,24 @@ export default function TenantDashboardPage() {
 
                 {inv.status === "Pending" && (
                   <div className="flex gap-2">
-                    <button
+                    <Button
                       type="button"
+                      variant="primary"
+                      size="sm"
                       onClick={() => handleAcceptInvitation(inv._id)}
-                      className="rounded-lg bg-[#590907] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#420605]"
+                      className="tabular-nums"
                     >
                       Accept &amp; Pay ₹{inv.totalPayableAmount}
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
+                      variant="secondary"
+                      size="sm"
                       onClick={() => handleDeclineInvitation(inv._id)}
-                      className="rounded-lg border border-[#E8D2B5] px-3 py-1.5 text-xs font-semibold text-[#6B5B58]"
+                      className="border-[#E8D2B5] text-[#6B5B58]"
                     >
                       Decline
-                    </button>
+                    </Button>
                   </div>
                 )}
               </div>
@@ -211,10 +218,10 @@ export default function TenantDashboardPage() {
             {bookingRequests.map((b) => (
               <div
                 key={b._id}
-                className="flex flex-col justify-between gap-2 rounded-2xl border border-[#E8D2B5] bg-white p-4 sm:flex-row sm:items-center"
+                className="rs-property-card-hover flex flex-col justify-between gap-2 rounded-2xl p-4 sm:flex-row sm:items-center"
               >
                 <div>
-                  <p className="font-bold text-[#2B1D1B]">
+                  <p className="rs-property-card-title font-bold text-[#2B1D1B]">
                     {b.propertyId?.name} &bull; {b.roomId?.roomType}
                   </p>
                   <p className="text-xs text-[#6B5B58]">
@@ -249,11 +256,11 @@ export default function TenantDashboardPage() {
             {visits.map((v) => (
               <div
                 key={v._id}
-                className="flex flex-col justify-between gap-3 rounded-2xl border border-[#E8D2B5] bg-white p-5 sm:flex-row sm:items-center"
+                className="rs-property-card-hover flex flex-col justify-between gap-3 rounded-2xl p-5 sm:flex-row sm:items-center"
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <h3 className="font-bold text-[#2B1D1B]">
+                    <h3 className="rs-property-card-title font-bold text-[#2B1D1B]">
                       {v.propertyId?.name || "Property"}
                     </h3>
                     <span className="rounded-full bg-[#E8D2B5]/70 px-2.5 py-0.5 text-[11px] font-semibold text-[#590907]">
@@ -275,13 +282,15 @@ export default function TenantDashboardPage() {
                 {["Awaiting Payment", "Pending Owner Approval"].includes(
                   v.status
                 ) && (
-                  <button
+                  <Button
                     type="button"
+                    variant="secondary"
+                    size="sm"
                     onClick={() => handleCancelVisit(v._id)}
-                    className="rounded-lg border border-[#E8D2B5] px-3 py-1.5 text-xs font-semibold text-[#590907] hover:bg-[#FAF7F2]"
+                    className="border-[#E8D2B5] text-[#590907]"
                   >
                     Cancel Visit
-                  </button>
+                  </Button>
                 )}
               </div>
             ))}
@@ -316,7 +325,7 @@ export default function TenantDashboardPage() {
                     <td className="px-4 py-3 font-mono">{p.cashfreeOrderId}</td>
                     <td className="px-4 py-3">{p.propertyId?.name || "-"}</td>
                     <td className="px-4 py-3">{p.purpose}</td>
-                    <td className="px-4 py-3 font-semibold">₹{p.amount}</td>
+                    <td className="px-4 py-3 font-semibold tabular-nums">₹{p.amount}</td>
                     <td className="px-4 py-3">{p.status}</td>
                   </tr>
                 ))}

@@ -17,7 +17,7 @@ export default function AdminOverviewStats({ stats }) {
           className="rounded-2xl border border-[#E8D2B5] bg-white p-5 shadow-xs"
         >
           <p className="text-xs font-semibold text-[#6B5B58]">{card.label}</p>
-          <p className="mt-2 text-2xl font-extrabold text-[#590907]">
+          <p className="mt-2 text-2xl font-extrabold text-[#590907] tabular-nums">
             {card.value}
           </p>
         </div>

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { BedDouble, Building2, CheckCircle2, Plus, X } from "lucide-react";
+import Button, { getButtonClasses } from "../ui/Button";
 import { EmptyState, LoadingState } from "../common/StateFeedback";
 
 export default function OwnerPropertiesSection({
@@ -37,11 +38,11 @@ export default function OwnerPropertiesSection({
           {properties.map((prop) => (
             <div
               key={prop._id}
-              className="rounded-2xl border border-[#E8D2B5] bg-white p-5 shadow-xs space-y-3"
+              className="rs-property-card-hover rounded-2xl p-5 space-y-3"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h3 className="flex items-center gap-2 font-bold text-[#2B1D1B]">
+                  <h3 className="rs-property-card-title flex items-center gap-2 font-bold text-[#2B1D1B]">
                     <Building2 className="h-4 w-4 text-[#590907]" />
                     {prop.name}
                   </h3>
@@ -49,7 +50,7 @@ export default function OwnerPropertiesSection({
                     {prop.category} &bull; {prop.address?.locality},{" "}
                     {prop.address?.city}
                   </p>
-                  <p className="mt-1 text-xs text-[#5C4D4B]">
+                  <p className="mt-1 text-xs text-[#5C4D4B] tabular-nums">
                     Rent: ₹{prop.minRent || 0} - ₹{prop.maxRent || 0} &bull;{" "}
                     {prop.totalAvailableBeds || 0} beds open
                   </p>
@@ -61,18 +62,24 @@ export default function OwnerPropertiesSection({
               </div>
 
               <div className="flex flex-wrap items-center gap-2 border-t border-[#E8D2B5]/60 pt-3">
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="sm"
                   onClick={() => onOpenRooms(prop)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#590907] px-3 py-1.5 text-xs font-semibold text-[#590907] hover:bg-[#590907] hover:text-white"
+                  className="min-h-[44px] sm:min-h-0 border-[#590907] text-[#590907] hover:bg-[#590907] hover:text-white"
                 >
                   <BedDouble className="h-3.5 w-3.5" />
                   Manage Rooms &amp; Beds
-                </button>
+                </Button>
                 {prop.listingStatus === "Published" && (
                   <Link
                     to={`/properties/${prop._id}`}
-                    className="rounded-lg border border-[#E8D2B5] px-3 py-1.5 text-xs font-semibold text-[#6B5B58] hover:bg-[#FAF7F2]"
+                    className={getButtonClasses({
+                      variant: "secondary",
+                      size: "sm",
+                      className: "min-h-[44px] sm:min-h-0 border-[#E8D2B5] text-[#6B5B58]",
+                    })}
                   >
                     View Public Page
                   </Link>
@@ -97,14 +104,16 @@ export default function OwnerPropertiesSection({
                 rent.
               </p>
             </div>
-            <button
+            <Button
               type="button"
+              variant="icon"
+              size="sm"
               onClick={onCloseRooms}
-              className="rounded-lg p-1.5 text-[#6B5B58] hover:bg-[#FAF7F2]"
               aria-label="Close room manager"
+              className="bg-transparent text-[#6B5B58] hover:bg-[#FAF7F2]"
             >
               <X className="h-4 w-4" />
-            </button>
+            </Button>
           </div>
 
           {roomsLoading ? (
@@ -121,10 +130,11 @@ export default function OwnerPropertiesSection({
                   {editingRoomId === room._id ? (
                     <div className="grid gap-3 sm:grid-cols-5 items-end">
                       <div>
-                        <label className="block text-[11px] font-semibold">
+                        <label htmlFor={`edit-total-beds-${room._id}`} className="block text-[11px] font-semibold">
                           Total Beds
                         </label>
                         <input
+                          id={`edit-total-beds-${room._id}`}
                           type="number"
                           min={1}
                           value={editRoomValues.totalBeds}
@@ -138,10 +148,11 @@ export default function OwnerPropertiesSection({
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-semibold">
+                        <label htmlFor={`edit-avail-beds-${room._id}`} className="block text-[11px] font-semibold">
                           Available Beds
                         </label>
                         <input
+                          id={`edit-avail-beds-${room._id}`}
                           type="number"
                           min={0}
                           value={editRoomValues.availableBeds}
@@ -155,10 +166,11 @@ export default function OwnerPropertiesSection({
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-semibold">
+                        <label htmlFor={`edit-rent-${room._id}`} className="block text-[11px] font-semibold">
                           Rent (₹/mo)
                         </label>
                         <input
+                          id={`edit-rent-${room._id}`}
                           type="number"
                           min={500}
                           value={editRoomValues.monthlyRent}
@@ -172,10 +184,11 @@ export default function OwnerPropertiesSection({
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-semibold">
+                        <label htmlFor={`edit-deposit-${room._id}`} className="block text-[11px] font-semibold">
                           Deposit (₹)
                         </label>
                         <input
+                          id={`edit-deposit-${room._id}`}
                           type="number"
                           min={0}
                           value={editRoomValues.securityDeposit}
@@ -189,20 +202,24 @@ export default function OwnerPropertiesSection({
                         />
                       </div>
                       <div className="flex gap-2">
-                        <button
+                        <Button
                           type="button"
+                          variant="primary"
+                          size="sm"
                           onClick={() => onSaveRoomEdit(room._id)}
-                          className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
+                          className="min-h-[44px] sm:min-h-0 bg-emerald-700 hover:bg-emerald-800"
                         >
                           Save
-                        </button>
-                        <button
+                        </Button>
+                        <Button
                           type="button"
+                          variant="secondary"
+                          size="sm"
                           onClick={onCancelEditRoom}
-                          className="rounded-lg border border-[#E8D2B5] bg-white px-3 py-1.5 text-xs font-semibold text-[#6B5B58]"
+                          className="min-h-[44px] sm:min-h-0 border-[#E8D2B5] text-[#6B5B58]"
                         >
                           Cancel
-                        </button>
+                        </Button>
                       </div>
                     </div>
                   ) : (
@@ -212,19 +229,21 @@ export default function OwnerPropertiesSection({
                           {room.roomType}
                           {room.label ? ` (${room.label})` : ""}
                         </p>
-                        <p className="text-xs text-[#6B5B58]">
+                        <p className="text-xs text-[#6B5B58] tabular-nums">
                           Beds: {room.availableBeds} / {room.totalBeds} open
                           &bull; Rent: ₹{room.monthlyRent}/mo &bull; Deposit: ₹
                           {room.securityDeposit || 0}
                         </p>
                       </div>
-                      <button
+                      <Button
                         type="button"
+                        variant="secondary"
+                        size="sm"
                         onClick={() => onStartEditRoom(room)}
-                        className="self-start rounded-lg border border-[#E8D2B5] bg-white px-3 py-1.5 text-xs font-semibold text-[#590907] hover:bg-[#E8D2B5]/30"
+                        className="min-h-[44px] sm:min-h-0 self-start border-[#E8D2B5] text-[#590907] hover:bg-[#E8D2B5]/30"
                       >
                         Edit Availability / Rent
-                      </button>
+                      </Button>
                     </div>
                   )}
                 </div>
@@ -242,10 +261,11 @@ export default function OwnerPropertiesSection({
             </h4>
             <div className="grid gap-3 sm:grid-cols-3">
               <div>
-                <label className="block text-[11px] font-semibold">
+                <label htmlFor="new-room-type" className="block text-[11px] font-semibold">
                   Room Type
                 </label>
                 <input
+                  id="new-room-type"
                   type="text"
                   required
                   value={roomForm.roomType}
@@ -257,10 +277,11 @@ export default function OwnerPropertiesSection({
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold">
+                <label htmlFor="new-room-label" className="block text-[11px] font-semibold">
                   Label (optional)
                 </label>
                 <input
+                  id="new-room-label"
                   type="text"
                   value={roomForm.label}
                   onChange={(e) =>
@@ -271,10 +292,11 @@ export default function OwnerPropertiesSection({
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold">
+                <label htmlFor="new-room-rent" className="block text-[11px] font-semibold">
                   Monthly Rent (₹)
                 </label>
                 <input
+                  id="new-room-rent"
                   type="number"
                   min={500}
                   required
@@ -289,10 +311,11 @@ export default function OwnerPropertiesSection({
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold">
+                <label htmlFor="new-room-deposit" className="block text-[11px] font-semibold">
                   Security Deposit (₹)
                 </label>
                 <input
+                  id="new-room-deposit"
                   type="number"
                   min={0}
                   required
@@ -307,10 +330,11 @@ export default function OwnerPropertiesSection({
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold">
+                <label htmlFor="new-room-total-beds" className="block text-[11px] font-semibold">
                   Total Beds
                 </label>
                 <input
+                  id="new-room-total-beds"
                   type="number"
                   min={1}
                   required
@@ -322,10 +346,11 @@ export default function OwnerPropertiesSection({
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold">
+                <label htmlFor="new-room-avail-beds" className="block text-[11px] font-semibold">
                   Available Beds
                 </label>
                 <input
+                  id="new-room-avail-beds"
                   type="number"
                   min={0}
                   required
@@ -383,13 +408,15 @@ export default function OwnerPropertiesSection({
               </label>
             </div>
 
-            <button
+            <Button
               type="submit"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#590907] px-4 py-2 text-xs font-semibold text-white hover:bg-[#420605]"
+              variant="primary"
+              size="sm"
+              className="min-h-[44px] sm:min-h-0"
             >
               <Plus className="h-3.5 w-3.5" />
               Add Room
-            </button>
+            </Button>
           </form>
         </div>
       )}

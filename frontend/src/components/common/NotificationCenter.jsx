@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Bell, CheckCheck } from "lucide-react";
 import api from "../../services/api";
+import Button from "../ui/Button";
 import { EmptyState } from "./StateFeedback";
 
 export default function NotificationCenter() {
@@ -45,14 +46,16 @@ export default function NotificationCenter() {
         </h2>
 
         {unreadCount > 0 && (
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={markAllRead}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[#590907] hover:underline"
+            className="text-xs font-semibold text-[#590907]"
           >
             <CheckCheck className="h-3.5 w-3.5" />
             Mark all read
-          </button>
+          </Button>
         )}
       </div>
 
@@ -74,13 +77,15 @@ export default function NotificationCenter() {
                 <p className="mt-0.5 text-xs text-[#5C4D4B]">{n.message}</p>
               </div>
               {!n.isRead && (
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="sm"
                   onClick={() => markRead(n._id)}
-                  className="shrink-0 rounded-lg border border-[#E8D2B5] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#590907]"
+                  className="shrink-0 border-[#E8D2B5] text-[11px] text-[#590907]"
                 >
                   Mark read
-                </button>
+                </Button>
               )}
             </div>
           ))}

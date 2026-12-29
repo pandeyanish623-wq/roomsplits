@@ -1,4 +1,5 @@
 import { FileText } from "lucide-react";
+import Button from "../ui/Button";
 import { EmptyState } from "../common/StateFeedback";
 
 export default function AdminKycTab({
@@ -33,16 +34,20 @@ export default function AdminKycTab({
             </div>
 
             <div className="flex flex-wrap gap-2">
-              <button
+              <Button
                 type="button"
+                variant="secondary"
+                size="sm"
                 onClick={() => onSelectKyc(k)}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#E8D2B5] px-3 py-1.5 text-xs font-semibold text-[#590907] hover:bg-[#FAF7F2]"
+                className="min-h-[44px] sm:min-h-0 border-[#E8D2B5] text-[#590907]"
               >
                 <FileText className="h-3.5 w-3.5" />
                 View Full Details
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="primary"
+                size="sm"
                 onClick={() =>
                   onOpenActionModal({
                     kind: "kyc",
@@ -51,12 +56,14 @@ export default function AdminKycTab({
                     title: `Verify KYC for ${k.legalName}`,
                   })
                 }
-                className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
+                className="min-h-[44px] sm:min-h-0 bg-emerald-700 hover:bg-emerald-800"
               >
                 Approve
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="secondary"
+                size="sm"
                 onClick={() =>
                   onOpenActionModal({
                     kind: "kyc",
@@ -65,12 +72,14 @@ export default function AdminKycTab({
                     title: `Request KYC Correction — ${k.legalName}`,
                   })
                 }
-                className="rounded-lg bg-[#E8D2B5] px-3 py-1.5 text-xs font-semibold text-[#590907]"
+                className="min-h-[44px] sm:min-h-0 border-transparent bg-[#E8D2B5] text-[#590907] hover:bg-[#DEC29E]"
               >
                 Request Correction
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="danger"
+                size="sm"
                 onClick={() =>
                   onOpenActionModal({
                     kind: "kyc",
@@ -79,10 +88,10 @@ export default function AdminKycTab({
                     title: `Reject KYC — ${k.legalName}`,
                   })
                 }
-                className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700"
+                className="min-h-[44px] sm:min-h-0 bg-red-600 hover:bg-red-700"
               >
                 Reject
-              </button>
+              </Button>
             </div>
           </div>
         ))

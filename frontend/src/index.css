@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+@theme {
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-hand: "Caveat", cursive;
+}
+
 :root {
   --rs-burgundy: #590907;
   --rs-burgundy-hover: #420605;
@@ -10,7 +16,179 @@
   --rs-muted: #6b5b58;
 }
 
-body {
-  background-color: var(--rs-warm-bg);
-  color: var(--rs-ink);
+@layer base {
+  body {
+    background-color: var(--rs-warm-bg);
+    color: var(--rs-ink);
+    font-family: var(--font-sans);
+    font-weight: 400;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+  }
+
+  button,
+  a {
+    font-family: var(--font-sans);
+  }
+
+  button,
+  a[role="button"] {
+    transition:
+      transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  button:active:not(:disabled),
+  a[role="button"]:active {
+    scale: 0.96;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    button,
+    a[role="button"] {
+      transition: none !important;
+    }
+
+    button:active:not(:disabled),
+    a[role="button"]:active {
+      scale: none !important;
+      transform: none !important;
+    }
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.apple-shimmer-text {
+  background: linear-gradient(
+    90deg,
+    var(--rs-muted) 0%,
+    var(--rs-ink) 50%,
+    var(--rs-muted) 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 1.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apple-shimmer-text {
+    animation: none;
+    background: none;
+    color: var(--rs-muted);
+  }
+}
+
+.rs-property-card-hover {
+  position: relative;
+  overflow: hidden;
+  background-color: #fffdf9;
+  border: 1px solid var(--rs-cream-beige);
+  box-shadow: 0 2px 10px -4px rgba(43, 29, 27, 0.06);
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rs-property-card-hover::after {
+  content: "";
+  position: absolute;
+  inset: -40% -80%;
+  background: linear-gradient(
+    120deg,
+    transparent 35%,
+    rgba(232, 210, 181, 0.32) 50%,
+    transparent 65%
+  );
+  transform: translateX(-60%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition:
+    transform 560ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rs-property-card-hover > * {
+  position: relative;
+  z-index: 1;
+}
+
+.rs-property-card-hover:hover,
+.rs-property-card-hover:focus-within {
+  background-color: #fdf6ee;
+  border-color: color-mix(in srgb, var(--rs-burgundy) 45%, transparent);
+  box-shadow:
+    0 20px 38px -18px rgba(89, 9, 7, 0.22),
+    0 8px 16px -10px rgba(43, 29, 27, 0.12);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rs-property-card-hover:hover,
+  .rs-property-card-hover:focus-within {
+    transform: translateY(-6px) scale(1.012);
+  }
+
+  .rs-property-card-hover:hover::after,
+  .rs-property-card-hover:focus-within::after {
+    transform: translateX(60%);
+    opacity: 1;
+  }
+}
+
+.rs-property-card-title {
+  transition: color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rs-property-card-hover:hover .rs-property-card-title,
+.rs-property-card-hover:focus-within .rs-property-card-title {
+  color: var(--rs-burgundy);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rs-property-card-hover,
+  .rs-property-card-hover::after,
+  .rs-property-card-title {
+    transition: none;
+  }
+
+  .rs-property-card-hover:hover,
+  .rs-property-card-hover:focus-within {
+    transform: none;
+  }
+
+  .rs-property-card-hover::after {
+    display: none;
+  }
 }

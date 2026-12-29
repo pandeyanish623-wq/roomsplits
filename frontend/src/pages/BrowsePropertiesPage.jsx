@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import api from "../services/api";
 import PropertyHero from "../components/properties/PropertyHero";
 import PropertyFilters from "../components/properties/PropertyFilters";
@@ -16,8 +17,24 @@ const INITIAL_FILTERS = {
   amenities: "",
 };
 
+const INITIAL_WHEN_STATE = {
+  mode: "dates",
+  date: "",
+  flexibility: "Exact date",
+  flexWindow: "",
+  flexDuration: "",
+};
+
 export default function BrowsePropertiesPage() {
-  const [filters, setFilters] = useState(INITIAL_FILTERS);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const categoryFromUrl = searchParams.get("category") || "";
+
+  const [filters, setFilters] = useState({
+    ...INITIAL_FILTERS,
+    category: categoryFromUrl,
+  });
+  const [whenState, setWhenState] = useState(INITIAL_WHEN_STATE);
+  const [bedsNeeded, setBedsNeeded] = useState(0);
   const [showFilters, setShowFilters] = useState(false);
   const [coords, setCoords] = useState(null);
   const [locationLabel, setLocationLabel] = useState("");
@@ -26,9 +43,11 @@ export default function BrowsePropertiesPage() {
   const [pagination, setPagination] = useState({ page: 1, total: 0, totalPages: 1 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const latestRequestIdRef = useRef(0);
 
   const fetchProperties = useCallback(
     async (page = 1, activeCoords = coords, activeFilters = filters) => {
+      const requestId = ++latestRequestIdRef.current;
       setLoading(true);
       setError("");
       try {
@@ -52,29 +71,54 @@ export default function BrowsePropertiesPage() {
         }
 
         const res = await api.get("/properties", { params });
+        if (requestId !== latestRequestIdRef.current) return;
         setProperties(res.data?.data?.properties || []);
         setPagination(
           res.data?.data?.pagination || { page: 1, total: 0, totalPages: 1 }
         );
       } catch (err) {
+        if (requestId !== latestRequestIdRef.current) return;
         setError(
           err.response?.data?.message || "Unable to load properties right now."
         );
       } finally {
-        setLoading(false);
+        if (requestId === latestRequestIdRef.current) {
+          setLoading(false);
+        }
       }
     },
     [coords, filters]
   );
 
   useEffect(() => {
-    fetchProperties(1, null, INITIAL_FILTERS);
+    const nextFilters = { ...filters, category: categoryFromUrl };
+    setFilters(nextFilters);
+    fetchProperties(1, coords, nextFilters);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [categoryFromUrl]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     fetchProperties(1, coords, filters);
+  };
+
+  const handleBedsNeededChange = (nextBeds) => {
+    setBedsNeeded(nextBeds);
+    setFilters((prev) => ({
+      ...prev,
+      availableOnly: nextBeds > 0,
+    }));
+  };
+
+  const handleClearWho = () => {
+    setBedsNeeded(0);
+    setFilters((prev) => ({
+      ...prev,
+      roomType: "",
+      occupancyCategory: "",
+      foodAvailable: false,
+      availableOnly: false,
+    }));
   };
 
   const handleUseMyLocation = () => {
@@ -139,9 +183,14 @@ export default function BrowsePropertiesPage() {
 
   const resetAllFilters = () => {
     setFilters(INITIAL_FILTERS);
+    setWhenState(INITIAL_WHEN_STATE);
+    setBedsNeeded(0);
     setCoords(null);
     setLocationLabel("");
     setGeoStatus("");
+    if (categoryFromUrl) {
+      setSearchParams({});
+    }
     fetchProperties(1, null, INITIAL_FILTERS);
   };
 
@@ -150,7 +199,13 @@ export default function BrowsePropertiesPage() {
       <PropertyHero
         filters={filters}
         onFiltersChange={setFilters}
+        whenState={whenState}
+        onWhenStateChange={setWhenState}
+        bedsNeeded={bedsNeeded}
+        onBedsNeededChange={handleBedsNeededChange}
+        onClearWho={handleClearWho}
         onSearchSubmit={handleSearchSubmit}
+        loading={loading}
         coords={coords}
         locationLabel={locationLabel}
         geoStatus={geoStatus}

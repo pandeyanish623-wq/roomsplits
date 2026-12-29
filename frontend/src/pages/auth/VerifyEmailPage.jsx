@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import api from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
+import Button from "../../components/ui/Button";
 
 export default function VerifyEmailPage() {
   const location = useLocation();
@@ -68,49 +69,61 @@ export default function VerifyEmailPage() {
 
       <form onSubmit={handleVerify} className="mt-5 space-y-4">
         <div>
-          <label className="block text-xs font-semibold text-[#2B1D1B]">
+          <label
+            htmlFor="verify-email"
+            className="block text-xs font-semibold text-[#2B1D1B]"
+          >
             Email Address
           </label>
           <input
+            id="verify-email"
             type="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:border-[#590907] focus:outline-none"
+            className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:border-[#590907] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-[#2B1D1B]">
+          <label
+            htmlFor="verify-otp"
+            className="block text-xs font-semibold text-[#2B1D1B]"
+          >
             6-Digit OTP
           </label>
           <input
+            id="verify-otp"
             type="text"
             required
             maxLength={6}
             value={otp}
             onChange={(e) => setOtp(e.target.value)}
             placeholder="123456"
-            className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3.5 py-2.5 text-center text-lg font-bold tracking-[0.4em] focus:border-[#590907] focus:outline-none"
+            className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3.5 py-2.5 text-center text-lg font-bold tracking-[0.4em] focus:border-[#590907] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40"
           />
         </div>
 
-        <button
+        <Button
           type="submit"
-          disabled={submitting}
-          className="w-full rounded-xl bg-[#590907] py-2.5 text-sm font-semibold text-white transition hover:bg-[#420605] disabled:opacity-60"
+          variant="primary"
+          size="md"
+          isLoading={submitting}
+          className="w-full"
         >
           {submitting ? "Verifying..." : "Verify Email"}
-        </button>
+        </Button>
       </form>
 
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="sm"
         onClick={handleResend}
-        className="mt-4 w-full text-center text-xs font-semibold text-[#590907] hover:underline"
+        className="mt-4 w-full text-xs text-[#590907]"
       >
         Resend OTP
-      </button>
+      </Button>
     </div>
   );
 }

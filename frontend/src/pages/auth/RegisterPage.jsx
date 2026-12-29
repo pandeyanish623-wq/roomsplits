@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../../services/api";
+import Button from "../../components/ui/Button";
 
 export default function RegisterPage() {
   const navigate = useNavigate();
@@ -66,68 +67,86 @@ export default function RegisterPage() {
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-[#2B1D1B]">
+          <label
+            htmlFor="register-full-name"
+            className="block text-xs font-semibold text-[#2B1D1B]"
+          >
             Full Name
           </label>
           <input
+            id="register-full-name"
             type="text"
             required
             value={form.fullName}
             onChange={(e) => setForm({ ...form, fullName: e.target.value })}
             placeholder="Aarav Sharma"
-            className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:border-[#590907] focus:outline-none"
+            className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:border-[#590907] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-[#2B1D1B]">
+          <label
+            htmlFor="register-email"
+            className="block text-xs font-semibold text-[#2B1D1B]"
+          >
             Email Address
           </label>
           <input
+            id="register-email"
             type="email"
             required
             value={form.email}
             onChange={(e) => setForm({ ...form, email: e.target.value })}
             placeholder="you@example.com"
-            className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:border-[#590907] focus:outline-none"
+            className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:border-[#590907] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-[#2B1D1B]">
+          <label
+            htmlFor="register-phone"
+            className="block text-xs font-semibold text-[#2B1D1B]"
+          >
             Phone Number (optional)
           </label>
           <input
+            id="register-phone"
             type="tel"
             value={form.phone}
             onChange={(e) => setForm({ ...form, phone: e.target.value })}
             placeholder="9876543210"
-            className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:border-[#590907] focus:outline-none"
+            className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:border-[#590907] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-[#2B1D1B]">
+          <label
+            htmlFor="register-password"
+            className="block text-xs font-semibold text-[#2B1D1B]"
+          >
             Password (min 8 characters)
           </label>
           <input
+            id="register-password"
             type="password"
             required
             minLength={8}
             value={form.password}
             onChange={(e) => setForm({ ...form, password: e.target.value })}
             placeholder="••••••••"
-            className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:border-[#590907] focus:outline-none"
+            className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:border-[#590907] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40"
           />
         </div>
 
-        <button
+        <Button
           type="submit"
-          disabled={submitting}
-          className="w-full rounded-xl bg-[#590907] py-2.5 text-sm font-semibold text-white transition hover:bg-[#420605] disabled:opacity-60"
+          variant="primary"
+          size="md"
+          isLoading={submitting}
+          className="w-full"
         >
           {submitting ? "Sending OTP..." : "Register & Send Email OTP"}
-        </button>
+        </Button>
       </form>
 
       <p className="mt-5 text-center text-xs text-[#6B5B58]">

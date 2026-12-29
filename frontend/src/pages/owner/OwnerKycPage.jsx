@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../services/api";
+import Button from "../../components/ui/Button";
 
 export default function OwnerKycPage() {
   const navigate = useNavigate();
@@ -124,8 +125,11 @@ export default function OwnerKycPage() {
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-xs font-semibold">Full Legal Name</label>
+            <label htmlFor="kyc-legal-name" className="block text-xs font-semibold">
+              Full Legal Name
+            </label>
             <input
+              id="kyc-legal-name"
               type="text"
               required
               value={form.legalName}
@@ -134,8 +138,11 @@ export default function OwnerKycPage() {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold">Contact Phone</label>
+            <label htmlFor="kyc-contact-phone" className="block text-xs font-semibold">
+              Contact Phone
+            </label>
             <input
+              id="kyc-contact-phone"
               type="tel"
               required
               value={form.contactPhone}
@@ -148,8 +155,11 @@ export default function OwnerKycPage() {
         </div>
 
         <div>
-          <label className="block text-xs font-semibold">Address Line 1</label>
+          <label htmlFor="kyc-line1" className="block text-xs font-semibold">
+            Address Line 1
+          </label>
           <input
+            id="kyc-line1"
             type="text"
             required
             value={form.line1}
@@ -160,8 +170,11 @@ export default function OwnerKycPage() {
 
         <div className="grid gap-4 sm:grid-cols-3">
           <div>
-            <label className="block text-xs font-semibold">City</label>
+            <label htmlFor="kyc-city" className="block text-xs font-semibold">
+              City
+            </label>
             <input
+              id="kyc-city"
               type="text"
               required
               value={form.city}
@@ -170,8 +183,11 @@ export default function OwnerKycPage() {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold">State</label>
+            <label htmlFor="kyc-state" className="block text-xs font-semibold">
+              State
+            </label>
             <input
+              id="kyc-state"
               type="text"
               required
               value={form.state}
@@ -180,8 +196,11 @@ export default function OwnerKycPage() {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold">PIN Code</label>
+            <label htmlFor="kyc-pin-code" className="block text-xs font-semibold">
+              PIN Code
+            </label>
             <input
+              id="kyc-pin-code"
               type="text"
               required
               maxLength={6}
@@ -194,10 +213,11 @@ export default function OwnerKycPage() {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-xs font-semibold">
+            <label htmlFor="kyc-pan" className="block text-xs font-semibold">
               PAN Number (e.g. ABCDE1234F)
             </label>
             <input
+              id="kyc-pan"
               type="text"
               required
               maxLength={10}
@@ -209,10 +229,11 @@ export default function OwnerKycPage() {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold">
+            <label htmlFor="kyc-aadhaar" className="block text-xs font-semibold">
               Aadhaar Last 4 Digits
             </label>
             <input
+              id="kyc-aadhaar"
               type="text"
               required
               maxLength={4}
@@ -227,10 +248,11 @@ export default function OwnerKycPage() {
 
         <div className="grid gap-4 sm:grid-cols-3">
           <div>
-            <label className="block text-xs font-semibold">
+            <label htmlFor="kyc-account-holder" className="block text-xs font-semibold">
               Account Holder Name
             </label>
             <input
+              id="kyc-account-holder"
               type="text"
               value={form.accountHolderName}
               onChange={(e) =>
@@ -240,10 +262,11 @@ export default function OwnerKycPage() {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold">
+            <label htmlFor="kyc-account-number" className="block text-xs font-semibold">
               Bank Account Number
             </label>
             <input
+              id="kyc-account-number"
               type="text"
               value={form.accountNumber}
               onChange={(e) =>
@@ -253,8 +276,11 @@ export default function OwnerKycPage() {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold">IFSC Code</label>
+            <label htmlFor="kyc-ifsc" className="block text-xs font-semibold">
+              IFSC Code
+            </label>
             <input
+              id="kyc-ifsc"
               type="text"
               value={form.ifscCode}
               onChange={(e) =>
@@ -267,10 +293,11 @@ export default function OwnerKycPage() {
 
         <div className="grid gap-4 sm:grid-cols-3">
           <div>
-            <label className="block text-xs font-semibold">
+            <label htmlFor="kyc-profile-photo" className="block text-xs font-semibold">
               Owner Profile Photo (JPEG/PNG)
             </label>
             <input
+              id="kyc-profile-photo"
               type="file"
               accept="image/jpeg,image/png,image/webp"
               required
@@ -279,10 +306,11 @@ export default function OwnerKycPage() {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold">
+            <label htmlFor="kyc-aadhaar-photo" className="block text-xs font-semibold">
               Aadhaar Card Photo (JPEG/PNG/PDF)
             </label>
             <input
+              id="kyc-aadhaar-photo"
               type="file"
               accept="image/jpeg,image/png,image/webp,application/pdf"
               required
@@ -291,10 +319,11 @@ export default function OwnerKycPage() {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold">
+            <label htmlFor="kyc-pan-photo" className="block text-xs font-semibold">
               PAN Card Photo (JPEG/PNG/PDF)
             </label>
             <input
+              id="kyc-pan-photo"
               type="file"
               accept="image/jpeg,image/png,image/webp,application/pdf"
               required
@@ -304,13 +333,15 @@ export default function OwnerKycPage() {
           </div>
         </div>
 
-        <button
+        <Button
           type="submit"
-          disabled={submitting}
-          className="w-full rounded-xl bg-[#590907] py-2.5 text-sm font-semibold text-white transition hover:bg-[#420605] disabled:opacity-60"
+          variant="primary"
+          size="md"
+          isLoading={submitting}
+          className="w-full"
         >
           {submitting ? "Submitting KYC..." : "Submit KYC & Continue"}
-        </button>
+        </Button>
       </form>
     </div>
   );

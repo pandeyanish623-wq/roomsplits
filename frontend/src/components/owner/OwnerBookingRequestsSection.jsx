@@ -1,4 +1,5 @@
 import { Home } from "lucide-react";
+import Button from "../ui/Button";
 import { EmptyState } from "../common/StateFeedback";
 
 export default function OwnerBookingRequestsSection({
@@ -33,7 +34,7 @@ export default function OwnerBookingRequestsSection({
                     {b.status}
                   </span>
                 </div>
-                <p className="text-xs text-[#6B5B58]">
+                <p className="text-xs text-[#6B5B58] tabular-nums">
                   Move-in: {new Date(b.moveInDate).toLocaleDateString("en-IN")}{" "}
                   &bull; Rent: ₹{b.monthlyRentSnapshot} + Deposit: ₹
                   {b.securityDepositSnapshot}
@@ -42,8 +43,10 @@ export default function OwnerBookingRequestsSection({
 
               {b.status === "Pending Owner Review" && (
                 <div className="flex gap-2">
-                  <button
+                  <Button
                     type="button"
+                    variant="primary"
+                    size="sm"
                     onClick={() =>
                       onOpenDecision(
                         "booking",
@@ -52,12 +55,14 @@ export default function OwnerBookingRequestsSection({
                         `Send booking invitation to ${b.tenantId?.fullName}`
                       )
                     }
-                    className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
+                    className="bg-emerald-700 hover:bg-emerald-800"
                   >
                     Send Invitation
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
+                    variant="danger"
+                    size="sm"
                     onClick={() =>
                       onOpenDecision(
                         "booking",
@@ -66,10 +71,10 @@ export default function OwnerBookingRequestsSection({
                         `Reject booking request from ${b.tenantId?.fullName}`
                       )
                     }
-                    className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700"
+                    className="bg-red-600 hover:bg-red-700"
                   >
                     Reject
-                  </button>
+                  </Button>
                 </div>
               )}
             </div>
