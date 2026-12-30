@@ -251,3 +251,13 @@
     display: none;
   }
 }
+
+/* Global RoomSplits line-art pattern background (75% transparency for high text contrast) */
+.rs-pattern-bg {
+  background-image: url("/roomsplits-bg.jpg");
+  background-repeat: repeat;
+  background-position: top center;
+  background-size: clamp(640px, 78vw, 1080px) auto;
+  opacity: 0.25;
+  mix-blend-mode: multiply;
+}
