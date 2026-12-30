@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import api from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
+import { getFriendlyErrorMessage } from "../../utils/security";
 import NotificationCenter from "../../components/common/NotificationCenter";
 import {
   ErrorState,
@@ -72,9 +73,7 @@ export default function OwnerDashboardPage() {
       setBookingRequests(bookRes.data?.data?.requests || []);
       setPayments(payRes.data?.data?.payments || []);
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Failed to load owner workspace."
-      );
+      setError(getFriendlyErrorMessage(err, "Failed to load owner workspace."));
     } finally {
       setLoading(false);
     }
@@ -115,9 +114,7 @@ export default function OwnerDashboardPage() {
       setDecisionModal(null);
       loadWorkspace();
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Could not submit your decision."
-      );
+      setError(getFriendlyErrorMessage(err, "Could not submit your decision."));
     } finally {
       setSubmittingDecision(false);
     }
@@ -132,7 +129,7 @@ export default function OwnerDashboardPage() {
       const res = await api.get(`/rooms/property/${property._id}`);
       setRooms(res.data?.data?.rooms || []);
     } catch (err) {
-      setError(err.response?.data?.message || "Failed to load rooms.");
+      setError(getFriendlyErrorMessage(err, "Failed to load rooms."));
     } finally {
       setRoomsLoading(false);
     }
@@ -142,25 +139,46 @@ export default function OwnerDashboardPage() {
     e.preventDefault();
     if (!activePropertyForRooms) return;
     setError("");
+
+    const totalBeds = Number(roomForm.totalBeds);
+    const availableBeds = Number(roomForm.availableBeds);
+    const monthlyRent = Number(roomForm.monthlyRent);
+    const securityDeposit = Number(roomForm.securityDeposit);
+
+    if (!Number.isInteger(totalBeds) || totalBeds < 1) {
+      setError("Total beds must be at least 1.");
+      return;
+    }
+    if (!Number.isInteger(availableBeds) || availableBeds < 0 || availableBeds > totalBeds) {
+      setError("Available beds must be between 0 and total beds.");
+      return;
+    }
+    if (Number.isNaN(monthlyRent) || monthlyRent < 500) {
+      setError("Monthly rent must be at least ₹500.");
+      return;
+    }
+    if (Number.isNaN(securityDeposit) || securityDeposit < 0) {
+      setError("Security deposit cannot be negative.");
+      return;
+    }
+
     try {
       await api.post("/rooms", {
         propertyId: activePropertyForRooms._id,
         ...roomForm,
-        totalBeds: Number(roomForm.totalBeds),
-        availableBeds: Number(roomForm.availableBeds),
-        monthlyRent: Number(roomForm.monthlyRent),
-        securityDeposit: Number(roomForm.securityDeposit),
+        roomType: roomForm.roomType.trim(),
+        label: roomForm.label.trim(),
+        totalBeds,
+        availableBeds,
+        monthlyRent,
+        securityDeposit,
       });
       setRoomForm(INITIAL_ROOM_FORM);
       setActionMessage("Room added to property inventory.");
       await loadPropertyRooms(activePropertyForRooms);
       loadWorkspace();
     } catch (err) {
-      setError(
-        err.response?.data?.errors?.join(" ") ||
-          err.response?.data?.message ||
-          "Could not add room."
-      );
+      setError(getFriendlyErrorMessage(err, "Could not add room."));
     }
   };
 
@@ -177,12 +195,35 @@ export default function OwnerDashboardPage() {
 
   const handleSaveRoomEdit = async (roomId) => {
     setError("");
+
+    const totalBeds = Number(editRoomValues.totalBeds);
+    const availableBeds = Number(editRoomValues.availableBeds);
+    const monthlyRent = Number(editRoomValues.monthlyRent);
+    const securityDeposit = Number(editRoomValues.securityDeposit);
+
+    if (!Number.isInteger(totalBeds) || totalBeds < 1) {
+      setError("Total beds must be at least 1.");
+      return;
+    }
+    if (!Number.isInteger(availableBeds) || availableBeds < 0 || availableBeds > totalBeds) {
+      setError("Available beds must be between 0 and total beds.");
+      return;
+    }
+    if (Number.isNaN(monthlyRent) || monthlyRent < 500) {
+      setError("Monthly rent must be at least ₹500.");
+      return;
+    }
+    if (Number.isNaN(securityDeposit) || securityDeposit < 0) {
+      setError("Security deposit cannot be negative.");
+      return;
+    }
+
     try {
       await api.patch(`/rooms/${roomId}`, {
-        totalBeds: Number(editRoomValues.totalBeds),
-        availableBeds: Number(editRoomValues.availableBeds),
-        monthlyRent: Number(editRoomValues.monthlyRent),
-        securityDeposit: Number(editRoomValues.securityDeposit),
+        totalBeds,
+        availableBeds,
+        monthlyRent,
+        securityDeposit,
         isActive: Boolean(editRoomValues.isActive),
       });
       setEditingRoomId(null);
@@ -190,11 +231,7 @@ export default function OwnerDashboardPage() {
       await loadPropertyRooms(activePropertyForRooms);
       loadWorkspace();
     } catch (err) {
-      setError(
-        err.response?.data?.errors?.join(" ") ||
-          err.response?.data?.message ||
-          "Could not update room."
-      );
+      setError(getFriendlyErrorMessage(err, "Could not update room."));
     }
   };
 

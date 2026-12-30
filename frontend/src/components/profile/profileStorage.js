@@ -11,7 +11,15 @@ export function loadProfileDetails(userId) {
     const raw = window.localStorage.getItem(`${STORAGE_PREFIX}${userId}`);
     if (!raw) return {};
     const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === "object" ? parsed : {};
+    if (!parsed || typeof parsed !== "object") return {};
+    if (
+      parsed.avatarUrl &&
+      (typeof parsed.avatarUrl !== "string" ||
+        !/^data:image\/(jpeg|png|webp);base64,/i.test(parsed.avatarUrl))
+    ) {
+      delete parsed.avatarUrl;
+    }
+    return parsed;
   } catch {
     return {};
   }

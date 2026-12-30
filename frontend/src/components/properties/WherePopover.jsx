@@ -7,7 +7,7 @@ import {
   Navigation,
 } from "lucide-react";
 
-const SEED_LOCATIONS = [
+export const SEED_LOCATIONS = [
   {
     query: "Ranchi",
     title: "Ranchi, Jharkhand",

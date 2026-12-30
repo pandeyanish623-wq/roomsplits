@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Calendar, CheckCircle2, CreditCard, Home } from "lucide-react";
 import api from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
+import { getFriendlyErrorMessage } from "../../utils/security";
 import NotificationCenter from "../../components/common/NotificationCenter";
 import Button, { getButtonClasses } from "../../components/ui/Button";
 import ReflectiveSheenCard from "../../components/ui/ReflectiveSheen";
@@ -36,9 +37,7 @@ export default function TenantDashboardPage() {
       setBookingRequests(bRes.data?.data?.requests || []);
       setInvitations(bRes.data?.data?.invitations || []);
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Failed to load your dashboard."
-      );
+      setError(getFriendlyErrorMessage(err, "Failed to load your dashboard."));
     } finally {
       setLoading(false);
     }
@@ -55,7 +54,7 @@ export default function TenantDashboardPage() {
       });
       loadData();
     } catch (err) {
-      setError(err.response?.data?.message || "Could not cancel visit.");
+      setError(getFriendlyErrorMessage(err, "Could not cancel visit."));
     }
   };
 
@@ -66,7 +65,7 @@ export default function TenantDashboardPage() {
       setPendingBookingOrder(res.data?.data);
     } catch (err) {
       setError(
-        err.response?.data?.message || "Could not initiate booking payment."
+        getFriendlyErrorMessage(err, "Could not initiate booking payment.")
       );
     }
   };
@@ -82,7 +81,7 @@ export default function TenantDashboardPage() {
       loadData();
     } catch (err) {
       setError(
-        err.response?.data?.message || "Booking payment verification failed."
+        getFriendlyErrorMessage(err, "Booking payment verification failed.")
       );
     }
   };
@@ -92,7 +91,7 @@ export default function TenantDashboardPage() {
       await api.post(`/bookings/invitations/${invitationId}/decline`);
       loadData();
     } catch (err) {
-      setError(err.response?.data?.message || "Could not decline invitation.");
+      setError(getFriendlyErrorMessage(err, "Could not decline invitation."));
     }
   };
 

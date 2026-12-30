@@ -80,7 +80,7 @@ export default function ProfileMenu({ unreadCount = 0 }) {
           align="end"
           sideOffset={8}
           collisionPadding={12}
-          className="z-50 w-72 rounded-2xl border border-[var(--rs-cream-beige)] bg-white p-2 text-[var(--rs-ink)] shadow-xl outline-none"
+          className="z-50 w-72 max-w-[calc(100vw-24px)] rounded-2xl border border-[var(--rs-cream-beige)] bg-white p-2 text-[var(--rs-ink)] shadow-xl outline-none"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.97, y: -4 }}

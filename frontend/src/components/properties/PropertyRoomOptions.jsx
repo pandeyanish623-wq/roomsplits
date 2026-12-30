@@ -57,7 +57,7 @@ export default function PropertyRoomOptions({
                   variant="secondary"
                   size="sm"
                   onClick={() => onSelectRoom(room)}
-                  className="mt-2 w-full border-[#590907] text-[#590907] hover:bg-[#590907] hover:text-white"
+                  className="mt-2 min-h-[44px] sm:min-h-0 w-full border-[#590907] text-[#590907] hover:bg-[#590907] hover:text-white"
                 >
                   Apply to Book
                 </Button>
@@ -73,7 +73,10 @@ export default function PropertyRoomOptions({
         </div>
       )}
       {bookingError && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+        <div
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+        >
           {bookingError}
         </div>
       )}
@@ -92,7 +95,7 @@ export default function PropertyRoomOptions({
               variant="ghost"
               size="sm"
               onClick={onCancelBooking}
-              className="text-xs text-[#6B5B58]"
+              className="min-h-[44px] sm:min-h-0 text-xs text-[#6B5B58]"
             >
               Cancel
             </Button>
@@ -131,7 +134,7 @@ export default function PropertyRoomOptions({
               />
             </div>
           </div>
-          <Button type="submit" variant="primary" size="sm">
+          <Button type="submit" variant="primary" size="sm" className="min-h-[44px] sm:min-h-0">
             Submit Booking Request
           </Button>
         </form>

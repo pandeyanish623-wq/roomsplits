@@ -43,7 +43,7 @@ export default function AdminPropertiesTab({
                   size="sm"
                   onClick={() => onViewPropertyDetails(p._id)}
                   disabled={loadingPropertyDetails}
-                  className="border-[#E8D2B5] text-[#590907]"
+                  className="min-h-[44px] sm:min-h-0 border-[#E8D2B5] text-[#590907]"
                 >
                   <Building2 className="h-3.5 w-3.5" />
                   {loadingPropertyDetails ? "Loading..." : "View Full Details"}
@@ -53,7 +53,7 @@ export default function AdminPropertiesTab({
                   variant="secondary"
                   size="sm"
                   onClick={() => onViewPropertyDocs(p._id)}
-                  className="border-[#E8D2B5] text-[#590907]"
+                  className="min-h-[44px] sm:min-h-0 border-[#E8D2B5] text-[#590907]"
                 >
                   <FileText className="h-3.5 w-3.5" />
                   View Docs
@@ -70,7 +70,7 @@ export default function AdminPropertiesTab({
                       title: `Approve & Publish ${p.name}`,
                     })
                   }
-                  className="bg-emerald-700 hover:bg-emerald-800"
+                  className="min-h-[44px] sm:min-h-0 bg-emerald-700 hover:bg-emerald-800"
                 >
                   Approve &amp; Publish
                 </Button>
@@ -86,7 +86,7 @@ export default function AdminPropertiesTab({
                       title: `Request Property Correction — ${p.name}`,
                     })
                   }
-                  className="border-transparent bg-[#E8D2B5] text-[#590907] hover:bg-[#DEC29E]"
+                  className="min-h-[44px] sm:min-h-0 border-transparent bg-[#E8D2B5] text-[#590907] hover:bg-[#DEC29E]"
                 >
                   Correction
                 </Button>
@@ -102,7 +102,7 @@ export default function AdminPropertiesTab({
                       title: `Reject Property — ${p.name}`,
                     })
                   }
-                  className="bg-red-600 hover:bg-red-700"
+                  className="min-h-[44px] sm:min-h-0 bg-red-600 hover:bg-red-700"
                 >
                   Reject
                 </Button>
@@ -124,7 +124,7 @@ export default function AdminPropertiesTab({
                         <a
                           href={`${api.defaults.baseURL}/admin/properties/documents/${doc._id}/file`}
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                           className="font-semibold text-[#590907] underline"
                         >
                           Open / Download

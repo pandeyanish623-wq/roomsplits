@@ -21,6 +21,7 @@ export default function WhoPopover({
   onFiltersChange,
   onClear,
   summaryLabel,
+  embedded = false,
 }) {
   const hasSelection =
     bedsNeeded > 0 ||
@@ -29,7 +30,13 @@ export default function WhoPopover({
     Boolean(filters.foodAvailable);
 
   return (
-    <div className="w-full rounded-3xl border border-[var(--rs-cream-beige)] bg-white p-5 shadow-2xl sm:w-[370px]">
+    <div
+      className={
+        embedded
+          ? "w-full"
+          : "w-full rounded-3xl border border-[var(--rs-cream-beige)] bg-white p-5 shadow-2xl sm:w-[370px]"
+      }
+    >
       <div className="divide-y divide-[var(--rs-cream-beige)]/60">
         {/* Row 1: Beds needed stepper */}
         <div className="flex items-center justify-between gap-4 pb-4">
@@ -47,7 +54,7 @@ export default function WhoPopover({
               disabled={bedsNeeded <= 0}
               onClick={() => onBedsNeededChange(Math.max(0, bedsNeeded - 1))}
               aria-label="Decrease beds needed"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--rs-cream-beige)] bg-white text-[var(--rs-ink)] transition-colors hover:border-[var(--rs-burgundy)] disabled:opacity-35 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40 cursor-pointer"
+              className="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-[var(--rs-cream-beige)] bg-white text-[var(--rs-ink)] transition-colors hover:border-[var(--rs-burgundy)] disabled:opacity-35 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40 cursor-pointer"
             >
               <Minus className="h-3.5 w-3.5" />
             </button>
@@ -59,7 +66,7 @@ export default function WhoPopover({
               disabled={bedsNeeded >= 4}
               onClick={() => onBedsNeededChange(Math.min(4, bedsNeeded + 1))}
               aria-label="Increase beds needed"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--rs-cream-beige)] bg-white text-[var(--rs-ink)] transition-colors hover:border-[var(--rs-burgundy)] disabled:opacity-35 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40 cursor-pointer"
+              className="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-[var(--rs-cream-beige)] bg-white text-[var(--rs-ink)] transition-colors hover:border-[var(--rs-burgundy)] disabled:opacity-35 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40 cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
             </button>
@@ -87,7 +94,7 @@ export default function WhoPopover({
                   onClick={() =>
                     onFiltersChange({ ...filters, roomType: opt.value })
                   }
-                  className={`min-h-[36px] rounded-full border px-3.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40 cursor-pointer ${
+                  className={`min-h-[40px] sm:min-h-[36px] rounded-full border px-3.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40 cursor-pointer ${
                     selected
                       ? "border-[var(--rs-burgundy)] bg-[var(--rs-burgundy)] text-[var(--rs-warm-bg)]"
                       : "border-[var(--rs-cream-beige)] bg-[var(--rs-warm-bg)] text-[var(--rs-ink)] hover:bg-[var(--rs-cream-beige)]/45"
@@ -124,7 +131,7 @@ export default function WhoPopover({
                       occupancyCategory: opt.value,
                     })
                   }
-                  className={`min-h-[36px] rounded-full border px-3.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40 cursor-pointer ${
+                  className={`min-h-[40px] sm:min-h-[36px] rounded-full border px-3.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40 cursor-pointer ${
                     selected
                       ? "border-[var(--rs-burgundy)] bg-[var(--rs-burgundy)] text-[var(--rs-warm-bg)]"
                       : "border-[var(--rs-cream-beige)] bg-[var(--rs-warm-bg)] text-[var(--rs-ink)] hover:bg-[var(--rs-cream-beige)]/45"

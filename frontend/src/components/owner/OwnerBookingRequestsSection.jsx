@@ -55,7 +55,7 @@ export default function OwnerBookingRequestsSection({
                         `Send booking invitation to ${b.tenantId?.fullName}`
                       )
                     }
-                    className="bg-emerald-700 hover:bg-emerald-800"
+                    className="min-h-[44px] sm:min-h-0 bg-emerald-700 hover:bg-emerald-800"
                   >
                     Send Invitation
                   </Button>
@@ -71,7 +71,7 @@ export default function OwnerBookingRequestsSection({
                         `Reject booking request from ${b.tenantId?.fullName}`
                       )
                     }
-                    className="bg-red-600 hover:bg-red-700"
+                    className="min-h-[44px] sm:min-h-0 bg-red-600 hover:bg-red-700"
                   >
                     Reject
                   </Button>

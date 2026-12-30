@@ -59,7 +59,7 @@ export default function OwnerVisitRequestsSection({
                         `Approve visit for ${v.tenantId?.fullName}`
                       )
                     }
-                    className="bg-emerald-700 hover:bg-emerald-800"
+                    className="min-h-[44px] sm:min-h-0 bg-emerald-700 hover:bg-emerald-800"
                   >
                     Approve
                   </Button>
@@ -75,7 +75,7 @@ export default function OwnerVisitRequestsSection({
                         `Reject visit for ${v.tenantId?.fullName}`
                       )
                     }
-                    className="bg-red-600 hover:bg-red-700"
+                    className="min-h-[44px] sm:min-h-0 bg-red-600 hover:bg-red-700"
                   >
                     Reject
                   </Button>

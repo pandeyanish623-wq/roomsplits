@@ -38,7 +38,7 @@ export default function AdminUsersTab({ users, onOpenActionModal }) {
                         defaultText: u.isSuspended ? "" : "Policy violation",
                       })
                     }
-                    className="border-[#E8D2B5] text-[#590907]"
+                    className="min-h-[44px] sm:min-h-0 border-[#E8D2B5] text-[#590907]"
                   >
                     {u.isSuspended ? "Unsuspend" : "Suspend"}
                   </Button>

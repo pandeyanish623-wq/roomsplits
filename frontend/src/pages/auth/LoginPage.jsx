@@ -4,6 +4,9 @@ import api from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
 import Button from "../../components/ui/Button";
 import BorderBeam from "../../components/ui/BorderBeam";
+import { getFriendlyErrorMessage } from "../../utils/security";
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -15,16 +18,30 @@ export default function LoginPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+
+    const email = form.email.trim();
+    if (!EMAIL_REGEX.test(email)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+    if (!form.password) {
+      setError("Please enter your password.");
+      return;
+    }
+
     setSubmitting(true);
 
     try {
-      const res = await api.post("/auth/login", form);
+      const res = await api.post("/auth/login", {
+        email,
+        password: form.password,
+      });
       const loggedInUser = res.data?.data?.user;
       setUser(loggedInUser);
 
-      if (loggedInUser.role === "owner") {
+      if (loggedInUser?.role === "owner") {
         navigate("/owner/dashboard");
-      } else if (loggedInUser.role === "admin") {
+      } else if (loggedInUser?.role === "admin") {
         navigate("/admin/dashboard");
       } else {
         navigate("/tenant/dashboard");
@@ -32,10 +49,15 @@ export default function LoginPage() {
     } catch (err) {
       const data = err.response?.data;
       if (data?.requiresEmailVerification) {
-        navigate("/verify-email", { state: { email: data.email } });
+        navigate("/verify-email", { state: { email: data.email || email } });
         return;
       }
-      setError(data?.message || "Unable to login. Please check your details.");
+      setError(
+        getFriendlyErrorMessage(
+          err,
+          "Unable to login. Please check your details."
+        )
+      );
     } finally {
       setSubmitting(false);
     }
@@ -66,12 +88,16 @@ export default function LoginPage() {
       </p>
 
       {error && (
-        <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <div
+          id="login-error"
+          role="alert"
+          className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+        >
           {error}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+      <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
         <div>
           <label
             htmlFor="login-email"
@@ -83,6 +109,10 @@ export default function LoginPage() {
             id="login-email"
             type="email"
             required
+            maxLength={254}
+            autoComplete="email"
+            aria-invalid={Boolean(error) || undefined}
+            aria-describedby={error ? "login-error" : undefined}
             value={form.email}
             onChange={(e) => setForm({ ...form, email: e.target.value })}
             placeholder="you@example.com"
@@ -109,6 +139,9 @@ export default function LoginPage() {
             id="login-password"
             type="password"
             required
+            autoComplete="current-password"
+            aria-invalid={Boolean(error) || undefined}
+            aria-describedby={error ? "login-error" : undefined}
             value={form.password}
             onChange={(e) => setForm({ ...form, password: e.target.value })}
             placeholder="••••••••"

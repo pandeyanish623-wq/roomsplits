@@ -9,6 +9,7 @@ export default function ProfileFieldModal({
   onSave,
 }) {
   const [value, setValue] = useState(initialValue);
+  const [error, setError] = useState("");
   const dialogRef = useRef(null);
   const inputRef = useRef(null);
   const previousFocusRef = useRef(null);
@@ -20,6 +21,7 @@ export default function ProfileFieldModal({
   useEffect(() => {
     if (field) {
       setValue(initialValue ?? "");
+      setError("");
     }
   }, [field, initialValue]);
 
@@ -86,7 +88,37 @@ export default function ProfileFieldModal({
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSave(field.key, String(value || "").trim());
+    const trimmed = String(value || "").trim();
+    if (trimmed) {
+      if (field.type === "number") {
+        const num = Number(trimmed);
+        if (Number.isNaN(num)) {
+          setError("Please enter a valid number.");
+          return;
+        }
+        if (field.min !== undefined && num < field.min) {
+          setError(`Value must be at least ${field.min}.`);
+          return;
+        }
+        if (field.max !== undefined && num > field.max) {
+          setError(`Value cannot exceed ${field.max}.`);
+          return;
+        }
+      }
+      if (field.type === "tel") {
+        const digits = trimmed.replace(/[\s()-]/g, "");
+        if (!/^\+?\d{10,15}$/.test(digits)) {
+          setError("Please enter a valid 10 to 15 digit phone number.");
+          return;
+        }
+      }
+      if (maxLength && trimmed.length > maxLength) {
+        setError(`Cannot exceed ${maxLength} characters.`);
+        return;
+      }
+    }
+    setError("");
+    onSave(field.key, trimmed);
   };
 
   return (
@@ -185,11 +217,21 @@ export default function ProfileFieldModal({
               ref={inputRef}
               rows={4}
               maxLength={maxLength}
+              aria-invalid={Boolean(error) || undefined}
+              aria-describedby={error ? "profile-modal-error" : undefined}
               value={value}
-              onChange={(e) => setValue(e.target.value)}
+              onChange={(e) => {
+                setError("");
+                setValue(e.target.value);
+              }}
               placeholder={field.placeholder}
-              className="w-full rounded-2xl border border-[var(--rs-cream-beige)] bg-[var(--rs-warm-bg)] px-3.5 py-2.5 text-sm text-[var(--rs-ink)] placeholder:text-[var(--rs-muted)]/75 focus:border-[var(--rs-burgundy)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40"
+              className="w-full rounded-2xl border border-[var(--rs-cream-beige)] bg-[var(--rs-warm-bg)] px-3.5 py-2.5 text-sm text-[var(--rs-ink)] placeholder:text-[var(--rs-muted)] focus:border-[var(--rs-burgundy)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40"
             />
+            {error && (
+              <p id="profile-modal-error" role="alert" className="text-xs text-red-700">
+                {error}
+              </p>
+            )}
             {maxLength && (
               <p className="text-right text-[11px] text-[var(--rs-muted)] tabular-nums">
                 {currentLength} / {maxLength} characters
@@ -211,11 +253,21 @@ export default function ProfileFieldModal({
               min={field.min}
               max={field.max}
               maxLength={maxLength}
+              aria-invalid={Boolean(error) || undefined}
+              aria-describedby={error ? "profile-modal-error" : undefined}
               value={value}
-              onChange={(e) => setValue(e.target.value)}
+              onChange={(e) => {
+                setError("");
+                setValue(e.target.value);
+              }}
               placeholder={field.placeholder}
-              className="w-full rounded-xl border border-[var(--rs-cream-beige)] bg-[var(--rs-warm-bg)] px-3.5 py-2.5 text-sm text-[var(--rs-ink)] placeholder:text-[var(--rs-muted)]/75 focus:border-[var(--rs-burgundy)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40"
+              className="w-full rounded-xl border border-[var(--rs-cream-beige)] bg-[var(--rs-warm-bg)] px-3.5 py-2.5 text-sm text-[var(--rs-ink)] placeholder:text-[var(--rs-muted)] focus:border-[var(--rs-burgundy)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40"
             />
+            {error && (
+              <p id="profile-modal-error" role="alert" className="text-xs text-red-700">
+                {error}
+              </p>
+            )}
           </div>
         )}
 

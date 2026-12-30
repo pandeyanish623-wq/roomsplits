@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { Bell, CheckCheck } from "lucide-react";
+import { toast } from "sonner";
 import api from "../../services/api";
 import Button from "../ui/Button";
 import { EmptyState } from "./StateFeedback";
+import { getFriendlyErrorMessage } from "../../utils/security";
 
 export default function NotificationCenter() {
   const [notifications, setNotifications] = useState([]);
@@ -23,13 +25,28 @@ export default function NotificationCenter() {
   }, [loadNotifications]);
 
   const markRead = async (id) => {
-    await api.patch(`/notifications/${id}/read`);
-    loadNotifications();
+    try {
+      await api.patch(`/notifications/${id}/read`);
+      loadNotifications();
+    } catch (err) {
+      toast.error(
+        getFriendlyErrorMessage(err, "Could not mark notification as read.")
+      );
+    }
   };
 
   const markAllRead = async () => {
-    await api.patch("/notifications/read-all");
-    loadNotifications();
+    try {
+      await api.patch("/notifications/read-all");
+      loadNotifications();
+    } catch (err) {
+      toast.error(
+        getFriendlyErrorMessage(
+          err,
+          "Could not mark all notifications as read."
+        )
+      );
+    }
   };
 
   return (
@@ -51,7 +68,7 @@ export default function NotificationCenter() {
             variant="ghost"
             size="sm"
             onClick={markAllRead}
-            className="text-xs font-semibold text-[#590907]"
+            className="min-h-[44px] sm:min-h-0 text-xs font-semibold text-[#590907]"
           >
             <CheckCheck className="h-3.5 w-3.5" />
             Mark all read
@@ -82,7 +99,7 @@ export default function NotificationCenter() {
                   variant="secondary"
                   size="sm"
                   onClick={() => markRead(n._id)}
-                  className="shrink-0 border-[#E8D2B5] text-[11px] text-[#590907]"
+                  className="min-h-[44px] sm:min-h-0 shrink-0 border-[#E8D2B5] text-[11px] text-[#590907]"
                 >
                   Mark read
                 </Button>

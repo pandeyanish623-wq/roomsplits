@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { motion, useReducedMotion } from "motion/react";
+import { Search } from "lucide-react";
 import api from "../services/api";
+import { getFriendlyErrorMessage } from "../utils/security";
 import PropertyHero from "../components/properties/PropertyHero";
+import { formatWhenLabel, getWhoSummary } from "../components/properties/SearchPillBar";
 import PropertyFilters from "../components/properties/PropertyFilters";
 import PropertyGrid from "../components/properties/PropertyGrid";
 
@@ -36,6 +40,8 @@ export default function BrowsePropertiesPage() {
   const [whenState, setWhenState] = useState(INITIAL_WHEN_STATE);
   const [bedsNeeded, setBedsNeeded] = useState(0);
   const [showFilters, setShowFilters] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const [coords, setCoords] = useState(null);
   const [locationLabel, setLocationLabel] = useState("");
   const [geoStatus, setGeoStatus] = useState("");
@@ -44,6 +50,8 @@ export default function BrowsePropertiesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const latestRequestIdRef = useRef(0);
+  const mobileSearchTriggerRef = useRef(null);
+  const prefersReducedMotion = useReducedMotion();
 
   const fetchProperties = useCallback(
     async (page = 1, activeCoords = coords, activeFilters = filters) => {
@@ -79,7 +87,7 @@ export default function BrowsePropertiesPage() {
       } catch (err) {
         if (requestId !== latestRequestIdRef.current) return;
         setError(
-          err.response?.data?.message || "Unable to load properties right now."
+          getFriendlyErrorMessage(err, "Unable to load properties right now.")
         );
       } finally {
         if (requestId === latestRequestIdRef.current) {
@@ -96,6 +104,38 @@ export default function BrowsePropertiesPage() {
     fetchProperties(1, coords, nextFilters);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [categoryFromUrl]);
+
+  useEffect(() => {
+    if (searchParams.get("openSearch") === "1") {
+      setMobileSearchOpen(true);
+      const next = new URLSearchParams(searchParams);
+      next.delete("openSearch");
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
+
+  useEffect(() => {
+    const handleOpenEvent = () => setMobileSearchOpen(true);
+    window.addEventListener("rs:open-mobile-search", handleOpenEvent);
+    return () => {
+      window.removeEventListener("rs:open-mobile-search", handleOpenEvent);
+    };
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setIsScrolled(window.scrollY > 12);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
+  const handleCategoryChange = (nextCategory) => {
+    setSearchParams(nextCategory ? { category: nextCategory } : {});
+  };
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -194,16 +234,52 @@ export default function BrowsePropertiesPage() {
     fetchProperties(1, null, INITIAL_FILTERS);
   };
 
+  const whenLabel = formatWhenLabel(whenState);
+  const whoSummary = getWhoSummary(bedsNeeded, filters);
+  const mobileSearchSummary = [filters.search.trim(), whenLabel, whoSummary]
+    .filter(Boolean)
+    .join(" · ");
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 md:space-y-8">
+      {/* Sticky Mobile Search Pill (spans full listing scroll height; Navbar is sticky h-16) */}
+      <div
+        className={`sticky top-16 z-30 -mx-4 border-b bg-[#FAF7F2]/92 px-4 py-2.5 backdrop-blur-md transition-[border-color,box-shadow] duration-200 md:hidden ${
+          isScrolled
+            ? "border-[var(--rs-cream-beige)]/80 shadow-[0_4px_16px_rgba(43,29,27,0.06)]"
+            : "border-transparent"
+        }`}
+      >
+        <motion.button
+          ref={mobileSearchTriggerRef}
+          type="button"
+          onClick={() => setMobileSearchOpen(true)}
+          aria-label={
+            mobileSearchSummary
+              ? `Edit search: ${mobileSearchSummary}`
+              : "Start your search"
+          }
+          whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
+          transition={{ type: "spring", stiffness: 460, damping: 30 }}
+          className="flex h-[50px] w-full items-center justify-center gap-2.5 rounded-full border border-[var(--rs-cream-beige)] bg-white px-4 text-sm font-semibold text-[var(--rs-ink)] shadow-sm transition-colors active:border-[var(--rs-burgundy)]/40 active:bg-[#F7EFEA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40 cursor-pointer"
+        >
+          <Search className="h-4 w-4 shrink-0 text-[var(--rs-burgundy)]" />
+          <span className="truncate">
+            {mobileSearchSummary || "Start your search"}
+          </span>
+        </motion.button>
+      </div>
+
       <PropertyHero
         filters={filters}
         onFiltersChange={setFilters}
+        onCategoryChange={handleCategoryChange}
         whenState={whenState}
         onWhenStateChange={setWhenState}
         bedsNeeded={bedsNeeded}
         onBedsNeededChange={handleBedsNeededChange}
         onClearWho={handleClearWho}
+        onResetAll={resetAllFilters}
         onSearchSubmit={handleSearchSubmit}
         loading={loading}
         coords={coords}
@@ -213,6 +289,9 @@ export default function BrowsePropertiesPage() {
         onUseMyLocation={handleUseMyLocation}
         onClearLocation={clearLocation}
         onToggleFilters={() => setShowFilters((prev) => !prev)}
+        mobileSearchOpen={mobileSearchOpen}
+        onCloseMobileSearch={() => setMobileSearchOpen(false)}
+        mobileTriggerRef={mobileSearchTriggerRef}
       />
 
       {showFilters && (

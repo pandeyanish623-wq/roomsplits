@@ -1,16 +1,18 @@
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { MotionConfig } from "motion/react";
 import { Toaster } from "sonner";
 import { AuthProvider } from "./context/AuthContext";
 import PublicLayout from "./layouts/PublicLayout";
 import ProtectedRoute from "./components/common/ProtectedRoute";
-import RouteErrorBoundary from "./components/common/RouteErrorBoundary";
+import ErrorBoundary from "./components/common/ErrorBoundary";
 import GlobalAmbientBackground from "./components/common/GlobalAmbientBackground";
-import { LoadingState, NotFoundState } from "./components/common/StateFeedback";
+import MobileBottomNav from "./components/common/MobileBottomNav";
+import { LoadingState } from "./components/common/StateFeedback";
 import BrowsePropertiesPage from "./pages/BrowsePropertiesPage";
 
 const PropertyDetailsPage = lazy(() => import("./pages/PropertyDetailsPage"));
+const NotFoundPage = lazy(() => import("./pages/public/NotFoundPage"));
 const AboutUsPage = lazy(() =>
   import("./pages/public/StaticPages").then((m) => ({ default: m.AboutUsPage }))
 );
@@ -45,87 +47,96 @@ const AdminDashboardPage = lazy(() =>
 );
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));
 
+function AppShell() {
+  const location = useLocation();
+
+  return (
+    <ErrorBoundary resetKey={location.key || location.pathname}>
+      <Suspense fallback={<LoadingState message="Loading page..." />}>
+        <Routes>
+          <Route element={<PublicLayout />}>
+            <Route path="/" element={<BrowsePropertiesPage />} />
+            <Route path="/properties/:id" element={<PropertyDetailsPage />} />
+            <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+            <Route path="/terms" element={<TermsPage />} />
+            <Route path="/contact" element={<ContactUsPage />} />
+            <Route path="/about" element={<AboutUsPage />} />
+
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/verify-email" element={<VerifyEmailPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
+
+            <Route
+              path="/tenant/dashboard"
+              element={
+                <ProtectedRoute allowedRoles={["tenant"]}>
+                  <TenantDashboardPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/owner/dashboard"
+              element={
+                <ProtectedRoute allowedRoles={["owner"]}>
+                  <OwnerDashboardPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/owner/kyc"
+              element={
+                <ProtectedRoute allowedRoles={["owner"]}>
+                  <OwnerKycPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/owner/properties/new"
+              element={
+                <ProtectedRoute allowedRoles={["owner"]}>
+                  <AddPropertyPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/admin/dashboard"
+              element={
+                <ProtectedRoute allowedRoles={["admin"]}>
+                  <AdminDashboardPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute allowedRoles={["tenant", "owner", "admin"]}>
+                  <ProfilePage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Routes>
+      </Suspense>
+      <MobileBottomNav />
+    </ErrorBoundary>
+  );
+}
+
 export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <AuthProvider>
         <GlobalAmbientBackground />
-        <div className="relative z-10 flex min-h-screen flex-col">
+        <div className="relative z-10 flex min-h-screen w-full max-w-full flex-col overflow-x-clip">
           <BrowserRouter>
-            <RouteErrorBoundary>
-              <Suspense fallback={<LoadingState message="Loading page..." />}>
-                <Routes>
-                <Route element={<PublicLayout />}>
-                  <Route path="/" element={<BrowsePropertiesPage />} />
-                  <Route path="/properties/:id" element={<PropertyDetailsPage />} />
-                  <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
-                  <Route path="/terms" element={<TermsPage />} />
-                  <Route path="/contact" element={<ContactUsPage />} />
-                  <Route path="/about" element={<AboutUsPage />} />
-
-                  <Route path="/login" element={<LoginPage />} />
-                  <Route path="/register" element={<RegisterPage />} />
-                  <Route path="/verify-email" element={<VerifyEmailPage />} />
-                  <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-                  <Route path="/reset-password" element={<ResetPasswordPage />} />
-
-                  <Route
-                    path="/tenant/dashboard"
-                    element={
-                      <ProtectedRoute allowedRoles={["tenant"]}>
-                        <TenantDashboardPage />
-                      </ProtectedRoute>
-                    }
-                  />
-
-                  <Route
-                    path="/owner/dashboard"
-                    element={
-                      <ProtectedRoute allowedRoles={["owner"]}>
-                        <OwnerDashboardPage />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/owner/kyc"
-                    element={
-                      <ProtectedRoute allowedRoles={["owner"]}>
-                        <OwnerKycPage />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/owner/properties/new"
-                    element={
-                      <ProtectedRoute allowedRoles={["owner"]}>
-                        <AddPropertyPage />
-                      </ProtectedRoute>
-                    }
-                  />
-
-                  <Route
-                    path="/admin/dashboard"
-                    element={
-                      <ProtectedRoute allowedRoles={["admin"]}>
-                        <AdminDashboardPage />
-                      </ProtectedRoute>
-                    }
-                  />
-
-                  <Route
-                    path="/profile"
-                    element={
-                      <ProtectedRoute allowedRoles={["tenant", "owner", "admin"]}>
-                        <ProfilePage />
-                      </ProtectedRoute>
-                    }
-                  />
-
-                  <Route path="*" element={<NotFoundState />} />
-                </Route>
-                </Routes>
-              </Suspense>
-            </RouteErrorBoundary>
+            <AppShell />
           </BrowserRouter>
         </div>
         <Toaster position="top-right" richColors closeButton />

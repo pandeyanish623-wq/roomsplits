@@ -3,6 +3,10 @@ import { Link, useNavigate } from "react-router-dom";
 import api from "../../services/api";
 import Button from "../../components/ui/Button";
 import BorderBeam from "../../components/ui/BorderBeam";
+import { getFriendlyErrorMessage } from "../../utils/security";
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_REGEX = /^\+?\d{10,15}$/;
 
 export default function RegisterPage() {
   const navigate = useNavigate();
@@ -19,17 +23,45 @@ export default function RegisterPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+
+    const fullName = form.fullName.trim();
+    const email = form.email.trim();
+    const cleanedPhone = form.phone.replace(/[\s()-]/g, "").trim();
+
+    if (fullName.length < 2) {
+      setError("Full name must be at least 2 characters.");
+      return;
+    }
+    if (!EMAIL_REGEX.test(email)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+    if (cleanedPhone && !PHONE_REGEX.test(cleanedPhone)) {
+      setError("Please enter a valid 10 to 15 digit phone number.");
+      return;
+    }
+    if (form.password.length < 8) {
+      setError("Password must be at least 8 characters long.");
+      return;
+    }
+
     setSubmitting(true);
 
     try {
-      await api.post("/auth/register", form);
-      navigate("/verify-email", { state: { email: form.email } });
+      await api.post("/auth/register", {
+        fullName,
+        email,
+        phone: cleanedPhone || undefined,
+        password: form.password,
+        role: form.role,
+      });
+      navigate("/verify-email", { state: { email } });
     } catch (err) {
-      const data = err.response?.data;
       setError(
-        data?.errors?.join(" ") ||
-          data?.message ||
+        getFriendlyErrorMessage(
+          err,
           "Registration failed. Please check your inputs."
+        )
       );
     } finally {
       setSubmitting(false);
@@ -61,12 +93,16 @@ export default function RegisterPage() {
       </p>
 
       {error && (
-        <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <div
+          id="register-error"
+          role="alert"
+          className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+        >
           {error}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+      <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
         <div className="grid grid-cols-2 gap-2 rounded-xl bg-[#FAF7F2] p-1">
           {["tenant", "owner"].map((r) => (
             <button
@@ -96,6 +132,10 @@ export default function RegisterPage() {
             id="register-full-name"
             type="text"
             required
+            maxLength={80}
+            autoComplete="name"
+            aria-invalid={Boolean(error) || undefined}
+            aria-describedby={error ? "register-error" : undefined}
             value={form.fullName}
             onChange={(e) => setForm({ ...form, fullName: e.target.value })}
             placeholder="Aarav Sharma"
@@ -114,6 +154,10 @@ export default function RegisterPage() {
             id="register-email"
             type="email"
             required
+            maxLength={254}
+            autoComplete="email"
+            aria-invalid={Boolean(error) || undefined}
+            aria-describedby={error ? "register-error" : undefined}
             value={form.email}
             onChange={(e) => setForm({ ...form, email: e.target.value })}
             placeholder="you@example.com"
@@ -131,6 +175,10 @@ export default function RegisterPage() {
           <input
             id="register-phone"
             type="tel"
+            maxLength={24}
+            autoComplete="tel"
+            aria-invalid={Boolean(error) || undefined}
+            aria-describedby={error ? "register-error" : undefined}
             value={form.phone}
             onChange={(e) => setForm({ ...form, phone: e.target.value })}
             placeholder="9876543210"
@@ -150,6 +198,10 @@ export default function RegisterPage() {
             type="password"
             required
             minLength={8}
+            maxLength={128}
+            autoComplete="new-password"
+            aria-invalid={Boolean(error) || undefined}
+            aria-describedby={error ? "register-error" : undefined}
             value={form.password}
             onChange={(e) => setForm({ ...form, password: e.target.value })}
             placeholder="••••••••"

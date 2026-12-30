@@ -18,6 +18,7 @@ export default function PropertyAddressLocationSection({
             id="prop-line1"
             type="text"
             required
+            maxLength={200}
             value={form.line1}
             onChange={(e) => onChange({ ...form, line1: e.target.value })}
             className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3 py-2 text-sm"
@@ -31,6 +32,7 @@ export default function PropertyAddressLocationSection({
             id="prop-locality"
             type="text"
             required
+            maxLength={100}
             value={form.locality}
             onChange={(e) => onChange({ ...form, locality: e.target.value })}
             className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3 py-2 text-sm"
@@ -47,6 +49,7 @@ export default function PropertyAddressLocationSection({
             id="prop-city"
             type="text"
             required
+            maxLength={80}
             value={form.city}
             onChange={(e) => onChange({ ...form, city: e.target.value })}
             className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3 py-2 text-sm"
@@ -60,6 +63,7 @@ export default function PropertyAddressLocationSection({
             id="prop-state"
             type="text"
             required
+            maxLength={80}
             value={form.state}
             onChange={(e) => onChange({ ...form, state: e.target.value })}
             className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3 py-2 text-sm"
@@ -114,6 +118,8 @@ export default function PropertyAddressLocationSection({
               id="prop-latitude"
               type="number"
               step="any"
+              min={-90}
+              max={90}
               required
               placeholder="e.g. 23.344100"
               value={form.latitude}
@@ -129,6 +135,8 @@ export default function PropertyAddressLocationSection({
               id="prop-longitude"
               type="number"
               step="any"
+              min={-180}
+              max={180}
               required
               placeholder="e.g. 85.309600"
               value={form.longitude}

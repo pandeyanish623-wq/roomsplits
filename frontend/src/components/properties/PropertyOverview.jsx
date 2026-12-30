@@ -32,7 +32,7 @@ export default function PropertyOverview({ property, mapUrl }) {
           <a
             href={mapUrl}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className={getButtonClasses({
               variant: "secondary",
               size: "sm",

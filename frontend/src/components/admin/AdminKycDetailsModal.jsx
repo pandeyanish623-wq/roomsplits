@@ -159,7 +159,7 @@ export default function AdminKycDetailsModal({
                       <a
                         href={fileUrl}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         className="block"
                       >
                         <img
@@ -176,7 +176,7 @@ export default function AdminKycDetailsModal({
                       <a
                         href={fileUrl}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         className="inline-block font-semibold text-[#590907] underline"
                       >
                         Open Full File

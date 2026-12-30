@@ -8,6 +8,7 @@ import {
   Users,
 } from "lucide-react";
 import api from "../../services/api";
+import { getFriendlyErrorMessage } from "../../utils/security";
 import NotificationCenter from "../../components/common/NotificationCenter";
 import {
   ErrorState,
@@ -78,7 +79,7 @@ export default function AdminDashboardPage() {
       setLogs(lRes.data?.data?.logs || []);
     } catch (err) {
       setError(
-        err.response?.data?.message || "Failed to load admin governance data."
+        getFriendlyErrorMessage(err, "Failed to load admin governance data.")
       );
     } finally {
       setLoading(false);
@@ -127,7 +128,7 @@ export default function AdminDashboardPage() {
       setActionModal(null);
       loadAll();
     } catch (err) {
-      setError(err.response?.data?.message || "Failed to complete action.");
+      setError(getFriendlyErrorMessage(err, "Failed to complete action."));
     } finally {
       setSubmittingAction(false);
     }
@@ -141,7 +142,7 @@ export default function AdminDashboardPage() {
         [propertyId]: res.data?.data?.documents || [],
       }));
     } catch (err) {
-      setError(err.response?.data?.message || "Unable to load documents.");
+      setError(getFriendlyErrorMessage(err, "Unable to load documents."));
     }
   };
 
@@ -153,7 +154,7 @@ export default function AdminDashboardPage() {
       setSelectedPropertyDetails(res.data?.data || null);
     } catch (err) {
       setError(
-        err.response?.data?.message || "Unable to load full property details."
+        getFriendlyErrorMessage(err, "Unable to load full property details.")
       );
     } finally {
       setLoadingPropertyDetails(false);

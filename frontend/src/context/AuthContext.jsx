@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import api from "../services/api";
+import { clearStaleClientAuthKeys } from "../utils/security";
 
 const AuthContext = createContext(null);
 
@@ -22,10 +23,22 @@ export function AuthProvider({ children }) {
     refreshUser();
   }, []);
 
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      clearStaleClientAuthKeys();
+      setUser(null);
+    };
+    window.addEventListener("rs:auth-unauthorized", handleUnauthorized);
+    return () => {
+      window.removeEventListener("rs:auth-unauthorized", handleUnauthorized);
+    };
+  }, []);
+
   const logout = async () => {
     try {
       await api.post("/auth/logout");
     } finally {
+      clearStaleClientAuthKeys();
       setUser(null);
     }
   };

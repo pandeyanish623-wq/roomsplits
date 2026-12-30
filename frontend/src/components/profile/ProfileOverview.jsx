@@ -15,6 +15,7 @@ import {
 import Button, { getButtonClasses } from "../ui/Button";
 import { getDashboardPath, getInitials } from "../common/ProfileMenu";
 import { getProfileFields, ROLE_LABELS } from "./profileFields";
+import MobileProfileHub from "./MobileProfileHub";
 
 export default function ProfileOverview({
   user,
@@ -30,7 +31,18 @@ export default function ProfileOverview({
   const { completed, total, percent } = completion;
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <>
+      <div className="md:hidden">
+        <MobileProfileHub
+          user={user}
+          details={details}
+          completion={completion}
+          onEnterEditMode={onEnterEditMode}
+          onSignOut={onSignOut}
+        />
+      </div>
+
+      <div className="mx-auto hidden max-w-5xl md:block">
       <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
         {/* Left Navigation Rail (Horizontal tabs on mobile) */}
         <nav
@@ -307,6 +319,7 @@ export default function ProfileOverview({
           </section>
         </div>
       </div>
-    </div>
+      </div>
+    </>
   );
 }

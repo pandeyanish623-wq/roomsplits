@@ -1,13 +1,27 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Compass, SearchX } from "lucide-react";
 import api from "../services/api";
 import { useAuth } from "../context/AuthContext";
-import { ErrorState, LoadingState } from "../components/common/StateFeedback";
+import { LoadingState } from "../components/common/StateFeedback";
+import { getButtonClasses } from "../components/ui/Button";
 import PropertyGallery from "../components/properties/PropertyGallery";
 import PropertyOverview from "../components/properties/PropertyOverview";
 import PropertyRoomOptions from "../components/properties/PropertyRoomOptions";
 import VisitRequestCard from "../components/properties/VisitRequestCard";
+import {
+  getFriendlyErrorMessage,
+  getSafeExternalUrl,
+  isValidObjectId,
+} from "../utils/security";
+
+function getTodayIsoDate() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
 
 export default function PropertyDetailsPage() {
   const { id } = useParams();
@@ -35,17 +49,28 @@ export default function PropertyDetailsPage() {
   const [bookingError, setBookingError] = useState("");
 
   useEffect(() => {
+    if (!isValidObjectId(id)) {
+      setProperty(null);
+      setRooms([]);
+      setError("This property could not be found or the link is invalid.");
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     setError("");
     api
-      .get(`/properties/${id}`)
+      .get(`/properties/${encodeURIComponent(id)}`)
       .then((res) => {
         setProperty(res.data?.data?.property || null);
         setRooms(res.data?.data?.rooms || []);
       })
       .catch((err) => {
         setError(
-          err.response?.data?.message || "Property not found or unavailable."
+          getFriendlyErrorMessage(
+            err,
+            "This property could not be found or the link is invalid."
+          )
         );
       })
       .finally(() => setLoading(false));
@@ -54,20 +79,33 @@ export default function PropertyDetailsPage() {
   const handleRequestVisit = async (e) => {
     e.preventDefault();
     setVisitError("");
+
+    if (!visitForm.preferredDate) {
+      setVisitError("Please select your preferred visit date.");
+      return;
+    }
+    if (visitForm.preferredDate < getTodayIsoDate()) {
+      setVisitError("Preferred visit date cannot be in the past.");
+      return;
+    }
+    const notes = visitForm.tenantNotes.trim();
+    if (notes.length > 500) {
+      setVisitError("Notes for the owner cannot exceed 500 characters.");
+      return;
+    }
+
     setSubmittingVisit(true);
     try {
       const res = await api.post("/visits", {
         propertyId: id,
         preferredDate: visitForm.preferredDate,
         preferredTimeWindow: visitForm.preferredTimeWindow,
-        tenantNotes: visitForm.tenantNotes,
+        tenantNotes: notes,
       });
       setVisitOrder(res.data?.data);
     } catch (err) {
       setVisitError(
-        err.response?.data?.errors?.join(" ") ||
-          err.response?.data?.message ||
-          "Could not initiate visit request."
+        getFriendlyErrorMessage(err, "Could not initiate visit request.")
       );
     } finally {
       setSubmittingVisit(false);
@@ -83,7 +121,7 @@ export default function PropertyDetailsPage() {
       navigate("/tenant/dashboard");
     } catch (err) {
       setVisitError(
-        err.response?.data?.message || "Payment verification failed."
+        getFriendlyErrorMessage(err, "Payment verification failed.")
       );
     } finally {
       setSubmittingVisit(false);
@@ -95,12 +133,27 @@ export default function PropertyDetailsPage() {
     if (!selectedRoomForBooking) return;
     setBookingError("");
     setBookingMessage("");
+
+    if (!moveInDate) {
+      setBookingError("Please select your preferred move-in date.");
+      return;
+    }
+    if (moveInDate < getTodayIsoDate()) {
+      setBookingError("Move-in date cannot be in the past.");
+      return;
+    }
+    const months = Number(stayDurationMonths);
+    if (!Number.isInteger(months) || months < 1 || months > 36) {
+      setBookingError("Stay duration must be between 1 and 36 months.");
+      return;
+    }
+
     try {
       await api.post("/bookings", {
         propertyId: id,
         roomId: selectedRoomForBooking._id,
         moveInDate,
-        stayDurationMonths: Number(stayDurationMonths),
+        stayDurationMonths: months,
       });
       setBookingMessage(
         "Booking request submitted! Track Owner invitation in your Tenant Dashboard."
@@ -108,9 +161,7 @@ export default function PropertyDetailsPage() {
       setSelectedRoomForBooking(null);
     } catch (err) {
       setBookingError(
-        err.response?.data?.errors?.join(" ") ||
-          err.response?.data?.message ||
-          "Could not submit booking request."
+        getFriendlyErrorMessage(err, "Could not submit booking request.")
       );
     }
   };
@@ -118,17 +169,42 @@ export default function PropertyDetailsPage() {
   if (loading) return <LoadingState message="Loading property details..." />;
   if (error || !property) {
     return (
-      <ErrorState
-        title="Property Unavailable"
-        message={error || "This listing could not be loaded."}
-      />
+      <div className="mx-auto max-w-lg px-4 py-12">
+        <div className="rounded-3xl border border-[var(--rs-cream-beige)] bg-white p-7 text-center shadow-sm space-y-4">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--rs-cream-beige)]/60 text-[var(--rs-burgundy)]">
+            <SearchX className="h-6 w-6" />
+          </div>
+          <h1 className="text-xl font-bold text-[var(--rs-burgundy)]">
+            Property Unavailable
+          </h1>
+          <p className="text-sm text-[var(--rs-muted)]">
+            {error || "This property could not be found or the link is invalid."}
+          </p>
+          <div className="pt-2">
+            <Link
+              to="/"
+              className={getButtonClasses({ variant: "primary", size: "md" })}
+            >
+              <Compass className="h-4 w-4" />
+              Back to Browse Properties
+            </Link>
+          </div>
+        </div>
+      </div>
     );
   }
 
   const coords = property.location?.coordinates;
   const mapUrl =
-    Array.isArray(coords) && coords.length === 2
-      ? `https://www.google.com/maps?q=${coords[1]},${coords[0]}`
+    Array.isArray(coords) &&
+    coords.length === 2 &&
+    Number.isFinite(Number(coords[0])) &&
+    Number.isFinite(Number(coords[1]))
+      ? getSafeExternalUrl(
+          `https://www.google.com/maps?q=${encodeURIComponent(
+            coords[1]
+          )},${encodeURIComponent(coords[0])}`
+        )
       : null;
 
   return (

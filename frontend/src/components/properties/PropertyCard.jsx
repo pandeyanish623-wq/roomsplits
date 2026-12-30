@@ -2,16 +2,19 @@ import { Link } from "react-router-dom";
 import { CheckCircle2, MapPin } from "lucide-react";
 import { getButtonClasses } from "../ui/Button";
 import ReflectiveSheenCard from "../ui/ReflectiveSheen";
+import { getSafeExternalUrl } from "../../utils/security";
 
 export const FALLBACK_IMAGE =
   "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80";
 
 export default function PropertyCard({ stay }) {
+  const safeImage = getSafeExternalUrl(stay.photos?.[0]?.url) || FALLBACK_IMAGE;
+
   return (
     <ReflectiveSheenCard as="article" className="group rounded-2xl p-4">
       <div className="relative z-10 overflow-hidden rounded-xl border border-[#E8D2B5]/70 shadow-xs">
         <img
-          src={stay.photos?.[0]?.url || FALLBACK_IMAGE}
+          src={safeImage}
           alt={stay.name}
           loading="lazy"
           decoding="async"

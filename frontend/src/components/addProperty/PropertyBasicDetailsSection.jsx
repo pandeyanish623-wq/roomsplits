@@ -10,6 +10,8 @@ export default function PropertyBasicDetailsSection({ form, onChange }) {
             id="prop-name"
             type="text"
             required
+            minLength={3}
+            maxLength={160}
             value={form.name}
             onChange={(e) => onChange({ ...form, name: e.target.value })}
             className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3 py-2 text-sm"
@@ -56,6 +58,7 @@ export default function PropertyBasicDetailsSection({ form, onChange }) {
           <input
             id="prop-amenities"
             type="text"
+            maxLength={300}
             value={form.amenities}
             onChange={(e) => onChange({ ...form, amenities: e.target.value })}
             className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3 py-2 text-sm"
@@ -71,6 +74,8 @@ export default function PropertyBasicDetailsSection({ form, onChange }) {
           id="prop-description"
           rows={3}
           required
+          minLength={10}
+          maxLength={3000}
           value={form.description}
           onChange={(e) => onChange({ ...form, description: e.target.value })}
           className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3 py-2 text-sm"

@@ -16,7 +16,7 @@ const FLEX_SHORT = {
   "Within 1 month": "≤1m",
 };
 
-function formatWhenLabel(whenState) {
+export function formatWhenLabel(whenState) {
   if (!whenState) return "";
   if (whenState.mode === "flexible") {
     const parts = [whenState.flexWindow, whenState.flexDuration].filter(Boolean);
@@ -102,6 +102,14 @@ export default function SearchPillBar({
       }
     };
 
+    const handleFocusIn = (e) => {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        clearCloseTimer();
+        setActiveSegment(null);
+        setPinned(false);
+      }
+    };
+
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -110,9 +118,11 @@ export default function SearchPillBar({
     };
 
     document.addEventListener("mousedown", handleMouseDown);
+    document.addEventListener("focusin", handleFocusIn);
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("mousedown", handleMouseDown);
+      document.removeEventListener("focusin", handleFocusIn);
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [activeSegment]);
@@ -221,6 +231,7 @@ export default function SearchPillBar({
                 ref={whereInputRef}
                 id="search-where"
                 type="text"
+                maxLength={100}
                 value={filters.search}
                 onChange={(e) => {
                   onFiltersChange({ ...filters, search: e.target.value });
@@ -229,7 +240,7 @@ export default function SearchPillBar({
                 }}
                 placeholder="Search city or area"
                 autoComplete="off"
-                className="mt-0.5 w-full truncate rounded-md bg-transparent text-[14.5px] sm:text-[15px] font-medium text-[var(--rs-ink)] placeholder:font-normal placeholder:text-[var(--rs-muted)]/75 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40"
+                className="mt-0.5 w-full truncate rounded-md bg-transparent text-[14.5px] sm:text-[15px] font-medium text-[var(--rs-ink)] placeholder:font-normal placeholder:text-[var(--rs-muted)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40"
               />
             </div>
             {filters.search && (

@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { Link } from "react-router-dom";
-import { Camera, ChevronRight, Trash2 } from "lucide-react";
+import { ArrowLeft, Camera, ChevronRight, Trash2 } from "lucide-react";
 import Button from "../ui/Button";
 import { getInitials } from "../common/ProfileMenu";
 import { getProfileFields } from "./profileFields";
@@ -20,7 +20,18 @@ export default function ProfileEditMode({
   const { completed, total } = completion;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8 pb-6">
+    <div className="mx-auto max-w-5xl space-y-6 pb-6 sm:space-y-8">
+      <div className="sticky top-16 z-20 -mx-4 flex items-center border-b border-[var(--rs-cream-beige)]/70 bg-[#FAF7F2]/95 px-4 py-2 backdrop-blur-md md:hidden">
+        <button
+          type="button"
+          onClick={onCancel}
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 text-sm font-semibold text-[var(--rs-burgundy)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40 cursor-pointer"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          <span>Profile</span>
+        </button>
+      </div>
+
       <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
         {/* Left Sticky Avatar Column */}
         <div className="flex flex-col items-center lg:col-span-4 lg:sticky lg:top-24">

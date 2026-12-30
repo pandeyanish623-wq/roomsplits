@@ -27,7 +27,10 @@ export default function VisitRequestCard({
         </p>
 
         {visitError && (
-          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+          <div
+            role="alert"
+            className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+          >
             {visitError}
           </div>
         )}
@@ -111,6 +114,7 @@ export default function VisitRequestCard({
               <textarea
                 id="visit-tenant-notes"
                 rows={2}
+                maxLength={500}
                 value={visitForm.tenantNotes}
                 onChange={(e) =>
                   onVisitFormChange({

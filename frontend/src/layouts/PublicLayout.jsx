@@ -7,9 +7,9 @@ export default function PublicLayout() {
   const { user } = useAuth();
 
   return (
-    <div className="flex min-h-screen flex-col bg-transparent">
+    <div className="flex min-h-screen w-full min-w-0 flex-col bg-transparent pb-20 md:pb-0 overflow-x-clip">
       <Navbar user={user} />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+      <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 py-6 sm:px-6 md:py-8">
         <Outlet />
       </main>
       <Footer />

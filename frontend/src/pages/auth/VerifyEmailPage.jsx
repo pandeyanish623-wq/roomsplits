@@ -4,6 +4,9 @@ import api from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
 import Button from "../../components/ui/Button";
 import BorderBeam from "../../components/ui/BorderBeam";
+import { getFriendlyErrorMessage } from "../../utils/security";
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function VerifyEmailPage() {
   const location = useLocation();
@@ -20,10 +23,25 @@ export default function VerifyEmailPage() {
     e.preventDefault();
     setError("");
     setMessage("");
+
+    const trimmedEmail = email.trim();
+    const trimmedOtp = otp.trim();
+    if (!EMAIL_REGEX.test(trimmedEmail)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+    if (!/^\d{6}$/.test(trimmedOtp)) {
+      setError("Please enter the 6-digit numeric OTP sent to your email.");
+      return;
+    }
+
     setSubmitting(true);
 
     try {
-      const res = await api.post("/auth/verify-otp", { email, otp });
+      const res = await api.post("/auth/verify-otp", {
+        email: trimmedEmail,
+        otp: trimmedOtp,
+      });
       const verifiedUser = res.data?.data?.user;
       setUser(verifiedUser);
 
@@ -33,7 +51,7 @@ export default function VerifyEmailPage() {
         navigate("/tenant/dashboard");
       }
     } catch (err) {
-      setError(err.response?.data?.message || "Invalid or expired OTP.");
+      setError(getFriendlyErrorMessage(err, "Invalid or expired OTP."));
     } finally {
       setSubmitting(false);
     }
@@ -42,11 +60,16 @@ export default function VerifyEmailPage() {
   const handleResend = async () => {
     setError("");
     setMessage("");
+    const trimmedEmail = email.trim();
+    if (!EMAIL_REGEX.test(trimmedEmail)) {
+      setError("Enter your registered email address first to resend the OTP.");
+      return;
+    }
     try {
-      const res = await api.post("/auth/resend-otp", { email });
-      setMessage(res.data?.message || "OTP resent.");
+      const res = await api.post("/auth/resend-otp", { email: trimmedEmail });
+      setMessage(res.data?.message || "A new verification OTP has been sent.");
     } catch (err) {
-      setError(err.response?.data?.message || "Could not resend OTP.");
+      setError(getFriendlyErrorMessage(err, "Could not resend OTP."));
     }
   };
 
@@ -66,17 +89,24 @@ export default function VerifyEmailPage() {
       </p>
 
       {error && (
-        <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <div
+          id="verify-error"
+          role="alert"
+          className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+        >
           {error}
         </div>
       )}
       {message && (
-        <div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+        <div
+          role="status"
+          className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800"
+        >
           {message}
         </div>
       )}
 
-      <form onSubmit={handleVerify} className="mt-5 space-y-4">
+      <form onSubmit={handleVerify} noValidate className="mt-5 space-y-4">
         <div>
           <label
             htmlFor="verify-email"
@@ -88,6 +118,10 @@ export default function VerifyEmailPage() {
             id="verify-email"
             type="email"
             required
+            maxLength={120}
+            autoComplete="email"
+            aria-invalid={Boolean(error) || undefined}
+            aria-describedby={error ? "verify-error" : undefined}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:border-[#590907] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40"
@@ -104,12 +138,17 @@ export default function VerifyEmailPage() {
           <input
             id="verify-otp"
             type="text"
+            inputMode="numeric"
+            pattern="[0-9]{6}"
+            autoComplete="one-time-code"
             required
             maxLength={6}
+            aria-invalid={Boolean(error) || undefined}
+            aria-describedby={error ? "verify-error" : undefined}
             value={otp}
-            onChange={(e) => setOtp(e.target.value)}
+            onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
             placeholder="123456"
-            className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3.5 py-2.5 text-center text-lg font-bold tracking-[0.4em] focus:border-[#590907] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40"
+            className="mt-1 w-full rounded-xl border border-[#E8D2B5] bg-[#FAF7F2] px-3.5 py-2.5 text-center text-lg font-bold tracking-[0.4em] tabular-nums focus:border-[#590907] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40"
           />
         </div>
 

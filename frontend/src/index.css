@@ -17,6 +17,12 @@
 }
 
 @layer base {
+  html,
+  body {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
   body {
     background-color: var(--rs-warm-bg);
     color: var(--rs-ink);
@@ -48,8 +54,7 @@
     font-family: var(--font-sans);
   }
 
-  button,
-  a[role="button"] {
+  button {
     transition:
       transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
       background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -58,19 +63,16 @@
       opacity 150ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  button:active:not(:disabled),
-  a[role="button"]:active {
+  button:active:not(:disabled) {
     scale: 0.96;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    button,
-    a[role="button"] {
+    button {
       transition: none !important;
     }
 
-    button:active:not(:disabled),
-    a[role="button"]:active {
+    button:active:not(:disabled) {
       scale: none !important;
       transform: none !important;
     }
@@ -106,6 +108,15 @@
     background: none;
     color: var(--rs-muted);
   }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 .rs-property-card-hover {

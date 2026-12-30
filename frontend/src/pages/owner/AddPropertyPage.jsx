@@ -6,6 +6,13 @@ import PropertyBasicDetailsSection from "../../components/addProperty/PropertyBa
 import PropertyAddressLocationSection from "../../components/addProperty/PropertyAddressLocationSection";
 import PropertyRoomUploadSection from "../../components/addProperty/PropertyRoomUploadSection";
 import OwnerTermsSection from "../../components/addProperty/OwnerTermsSection";
+import {
+  getFriendlyErrorMessage,
+  validateUploadFiles,
+} from "../../utils/security";
+
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const DOC_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
 
 export default function AddPropertyPage() {
   const navigate = useNavigate();
@@ -128,9 +135,65 @@ export default function AddPropertyPage() {
     );
   };
 
+  const handlePropertyPhotosSelect = (files) => {
+    setError("");
+    const check = validateUploadFiles(files, {
+      allowedTypes: IMAGE_TYPES,
+      maxCount: 10,
+      label: "Property photo",
+    });
+    if (!check.ok) {
+      setPropertyPhotos([]);
+      setError(check.error);
+      return;
+    }
+    setPropertyPhotos(check.files);
+  };
+
+  const handleOwnershipDocsSelect = (files) => {
+    setError("");
+    const check = validateUploadFiles(files, {
+      allowedTypes: DOC_TYPES,
+      maxCount: 5,
+      label: "Ownership document",
+    });
+    if (!check.ok) {
+      setOwnershipDocs([]);
+      setError(check.error);
+      return;
+    }
+    setOwnershipDocs(check.files);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+
+    const name = form.name.trim();
+    const description = form.description.trim();
+    const line1 = form.line1.trim();
+    const locality = form.locality.trim();
+    const city = form.city.trim();
+    const state = form.state.trim();
+    const pinCode = form.pinCode.trim();
+    const roomType = form.roomType.trim();
+
+    if (name.length < 3) {
+      setError("Property name must be at least 3 characters.");
+      return;
+    }
+    if (description.length < 10) {
+      setError("Description must be at least 10 characters.");
+      return;
+    }
+    if (line1.length < 3 || locality.length < 2 || city.length < 2 || state.length < 2) {
+      setError("Please fill in address line 1, locality, city, and state.");
+      return;
+    }
+    if (!/^\d{6}$/.test(pinCode)) {
+      setError("PIN code must be a valid 6-digit Indian postal code.");
+      return;
+    }
 
     const latNum = Number(form.latitude);
     const lngNum = Number(form.longitude);
@@ -150,6 +213,21 @@ export default function AddPropertyPage() {
       return;
     }
 
+    const monthlyRent = Number(form.monthlyRent);
+    const securityDeposit = Number(form.securityDeposit);
+    if (roomType.length < 2) {
+      setError("Room type must be at least 2 characters.");
+      return;
+    }
+    if (Number.isNaN(monthlyRent) || monthlyRent < 500) {
+      setError("Monthly rent must be at least ₹500.");
+      return;
+    }
+    if (Number.isNaN(securityDeposit) || securityDeposit < 0) {
+      setError("Security deposit cannot be negative.");
+      return;
+    }
+
     if (!termsAccepted) {
       setError("You must read and actively accept the Owner Terms & Conditions.");
       return;
@@ -159,10 +237,41 @@ export default function AddPropertyPage() {
       return;
     }
 
+    const photoCheck = validateUploadFiles(propertyPhotos, {
+      allowedTypes: IMAGE_TYPES,
+      maxCount: 10,
+      label: "Property photo",
+    });
+    if (!photoCheck.ok) {
+      setError(photoCheck.error);
+      return;
+    }
+
+    const docCheck = validateUploadFiles(ownershipDocs, {
+      allowedTypes: DOC_TYPES,
+      maxCount: 5,
+      label: "Ownership document",
+    });
+    if (!docCheck.ok) {
+      setError(docCheck.error);
+      return;
+    }
+
     setSubmitting(true);
     try {
       const fd = new FormData();
-      Object.entries(form).forEach(([k, v]) => fd.append(k, v));
+      Object.entries({
+        ...form,
+        name,
+        description,
+        line1,
+        locality,
+        city,
+        state,
+        pinCode,
+        roomType,
+        amenities: form.amenities.trim(),
+      }).forEach(([k, v]) => fd.append(k, v));
       fd.append("termsAccepted", "true");
 
       for (const photo of propertyPhotos) {
@@ -177,12 +286,7 @@ export default function AddPropertyPage() {
       });
       navigate("/owner/dashboard");
     } catch (err) {
-      const data = err.response?.data;
-      setError(
-        data?.errors?.join(" ") ||
-          data?.message ||
-          "Failed to submit property."
-      );
+      setError(getFriendlyErrorMessage(err, "Failed to submit property."));
     } finally {
       setSubmitting(false);
     }
@@ -242,12 +346,16 @@ export default function AddPropertyPage() {
       </p>
 
       {error && (
-        <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <div
+          id="add-property-error"
+          role="alert"
+          className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+        >
           {error}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
         <PropertyBasicDetailsSection form={form} onChange={setForm} />
 
         <PropertyAddressLocationSection
@@ -260,8 +368,8 @@ export default function AddPropertyPage() {
         <PropertyRoomUploadSection
           form={form}
           onChange={setForm}
-          onPropertyPhotosChange={setPropertyPhotos}
-          onOwnershipDocsChange={setOwnershipDocs}
+          onPropertyPhotosChange={handlePropertyPhotosSelect}
+          onOwnershipDocsChange={handleOwnershipDocsSelect}
         />
 
         <OwnerTermsSection

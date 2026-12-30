@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 import { Check, ChevronDown, Clock, Sun, Sunset } from "lucide-react";
 import { APPLE_EASE } from "./motionConfig";
 
-export const VISIT_TIME_WINDOWS = [
+const VISIT_TIME_WINDOWS = [
   {
     value: "10:00 AM - 12:00 PM",
     label: "10:00 AM - 12:00 PM",

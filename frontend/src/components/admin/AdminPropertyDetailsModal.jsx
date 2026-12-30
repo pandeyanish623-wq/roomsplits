@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import api from "../../services/api";
 import Button from "../ui/Button";
+import { getSafeExternalUrl } from "../../utils/security";
 
 export default function AdminPropertyDetailsModal({
   selectedPropertyDetails,
@@ -108,7 +109,7 @@ export default function AdminPropertyDetailsModal({
                 <a
                   href={`https://www.google.com/maps?q=${lat},${lng}`}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="font-semibold text-[#590907] underline"
                 >
                   View on Map
@@ -163,17 +164,26 @@ export default function AdminPropertyDetailsModal({
               Property Photos ({p.photos.length})
             </p>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {p.photos.map((photo, idx) => (
-                <a key={idx} href={photo.url} target="_blank" rel="noreferrer">
-                  <img
-                    src={photo.url}
-                    alt={`${p.name} ${idx + 1}`}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-24 w-full rounded-lg border border-[#E8D2B5] object-cover"
-                  />
-                </a>
-              ))}
+              {p.photos.map((photo, idx) => {
+                const safePhotoUrl = getSafeExternalUrl(photo.url);
+                if (!safePhotoUrl) return null;
+                return (
+                  <a
+                    key={idx}
+                    href={safePhotoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <img
+                      src={safePhotoUrl}
+                      alt={`${p.name} ${idx + 1}`}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-24 w-full rounded-lg border border-[#E8D2B5] object-cover"
+                    />
+                  </a>
+                );
+              })}
             </div>
           </div>
         )}
@@ -233,7 +243,7 @@ export default function AdminPropertyDetailsModal({
                   <a
                     href={`${api.defaults.baseURL}/admin/properties/documents/${doc._id}/file`}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="font-semibold text-[#590907] underline"
                   >
                     Open / Download
