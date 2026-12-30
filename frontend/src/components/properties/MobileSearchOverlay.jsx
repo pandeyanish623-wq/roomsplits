@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   Building2,
@@ -45,16 +46,27 @@ export default function MobileSearchOverlay({
   const whoStepRef = useRef(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  const wasOpenRef = useRef(false);
   const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
-    window.dispatchEvent(
-      new CustomEvent("rs:mobile-search-state", { detail: { open: isOpen } })
-    );
-  }, [isOpen]);
+    if (!isOpen) {
+      if (wasOpenRef.current) {
+        wasOpenRef.current = false;
+        requestAnimationFrame(() => {
+          if (
+            triggerRef?.current &&
+            triggerRef.current.isConnected &&
+            typeof triggerRef.current.focus === "function"
+          ) {
+            triggerRef.current.focus({ preventScroll: true });
+          }
+        });
+      }
+      return undefined;
+    }
 
-  useEffect(() => {
-    if (!isOpen) return undefined;
+    wasOpenRef.current = true;
     setExpandedStep("where");
 
     const previousOverflow = document.body.style.overflow;
@@ -114,15 +126,8 @@ export default function MobileSearchOverlay({
       desktopQuery?.removeEventListener?.("change", handleBreakpointChange);
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
-      if (
-        triggerRef?.current &&
-        triggerRef.current.isConnected &&
-        typeof triggerRef.current.focus === "function"
-      ) {
-        triggerRef.current.focus();
-      }
     };
-  }, [isOpen, triggerRef]);
+  }, [isOpen]);
 
   const trimmedSearch = filters.search.trim();
   const normalizedSearch = trimmedSearch.toLowerCase();
@@ -175,7 +180,7 @@ export default function MobileSearchOverlay({
         transition: { duration: 0.18, ease: APPLE_EASE },
       };
 
-  return (
+  const overlayContent = (
     <AnimatePresence>
       {isOpen && (
         <motion.div
@@ -188,7 +193,7 @@ export default function MobileSearchOverlay({
           animate={{ opacity: 1, y: 0 }}
           exit={prefersReducedMotion ? undefined : { opacity: 0, y: 10 }}
           transition={{ duration: 0.2, ease: APPLE_EASE }}
-          className="fixed inset-0 z-50 flex flex-col bg-[var(--rs-warm-bg)] md:hidden focus:outline-none"
+          className="fixed inset-x-0 top-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-[60] flex flex-col bg-[var(--rs-warm-bg)] md:hidden focus:outline-none"
         >
           {/* Top Bar: Centered Category Tabs + Close Button */}
           <div className="relative flex items-center justify-center px-4 pt-4 pb-3">
@@ -241,7 +246,7 @@ export default function MobileSearchOverlay({
             onSubmit={handleSearch}
             className="flex flex-1 flex-col overflow-hidden"
           >
-            <div className="flex-1 overflow-y-auto px-4 pb-6 pt-2 space-y-3">
+            <div className="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 pt-2 space-y-3">
               {/* Step 1: Where? */}
               {expandedStep === "where" ? (
                 <motion.section
@@ -288,7 +293,7 @@ export default function MobileSearchOverlay({
                     <p className="px-1 pb-1 text-xs font-semibold text-[var(--rs-muted)]">
                       Suggested destinations
                     </p>
-                    <div className="max-h-60 space-y-1 overflow-y-auto pr-1">
+                    <div className="space-y-1">
                       <button
                         type="button"
                         onClick={handleNearby}
@@ -442,7 +447,7 @@ export default function MobileSearchOverlay({
             </div>
 
             {/* Sticky Bottom Footer Bar */}
-            <div className="shrink-0 border-t border-[var(--rs-cream-beige)] bg-white/95 backdrop-blur-sm px-5 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] flex items-center justify-between gap-3">
+            <div className="shrink-0 border-t border-[var(--rs-cream-beige)] bg-white/95 backdrop-blur-sm px-5 py-3 flex items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={onResetAll}
@@ -467,4 +472,7 @@ export default function MobileSearchOverlay({
       )}
     </AnimatePresence>
   );
+
+  if (typeof document === "undefined") return null;
+  return createPortal(overlayContent, document.body);
 }

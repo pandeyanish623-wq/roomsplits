@@ -29,7 +29,7 @@ function supportsFineHover() {
 
 export default function MobileBottomNav() {
   const { user } = useAuth();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const navigate = useNavigate();
   const prefersReducedMotion = useReducedMotion();
   const [searchOverlayOpen, setSearchOverlayOpen] = useState(false);
@@ -45,11 +45,34 @@ export default function MobileBottomNav() {
     };
   }, []);
 
+  useEffect(() => {
+    setHoveredKey(null);
+    if (pathname !== "/") {
+      setSearchOverlayOpen(false);
+      return;
+    }
+    if (new URLSearchParams(search).get("openSearch") === "1") {
+      setSearchOverlayOpen(true);
+    }
+  }, [pathname, search]);
+
+  const closeMobileSearch = () => {
+    setHoveredKey(null);
+    setSearchOverlayOpen(false);
+    window.dispatchEvent(new CustomEvent("rs:close-mobile-search"));
+  };
+
   const handleOpenSearch = () => {
     setHoveredKey(null);
     if (pathname === "/") {
-      window.dispatchEvent(new CustomEvent("rs:open-mobile-search"));
+      if (searchOverlayOpen) {
+        closeMobileSearch();
+      } else {
+        setSearchOverlayOpen(true);
+        window.dispatchEvent(new CustomEvent("rs:open-mobile-search"));
+      }
     } else {
+      setSearchOverlayOpen(true);
       navigate("/?openSearch=1");
     }
   };
@@ -207,9 +230,9 @@ export default function MobileBottomNav() {
     <nav
       aria-label="Mobile navigation"
       onPointerLeave={() => setHoveredKey(null)}
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--rs-cream-beige)] bg-[#FFFDF9] px-2 pt-1.5 pb-[max(8px,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(43,29,27,0.06)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-[70] h-[calc(64px+env(safe-area-inset-bottom))] border-t border-[var(--rs-cream-beige)] bg-[#FFFDF9] px-2 pt-2 pb-[calc(10px+env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(43,29,27,0.06)] md:hidden"
     >
-      <div className="mx-auto flex max-w-md items-center justify-around gap-1">
+      <div className="mx-auto flex h-full max-w-md items-center justify-around gap-1">
         {items.map((item) => {
           const Icon = item.icon;
           const isActive = item.active;
@@ -278,6 +301,7 @@ export default function MobileBottomNav() {
               <motion.button
                 key={item.id}
                 type="button"
+                aria-expanded={item.id === "search" ? searchOverlayOpen : undefined}
                 onClick={item.onClick}
                 className={baseClass}
                 {...commonMotionProps}
@@ -292,7 +316,7 @@ export default function MobileBottomNav() {
               key={item.id}
               to={item.to}
               aria-current={isActive ? "page" : undefined}
-              onClick={() => setHoveredKey(null)}
+              onClick={closeMobileSearch}
               className={baseClass}
               {...commonMotionProps}
             >

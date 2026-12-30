@@ -6,7 +6,6 @@ import { AuthProvider } from "./context/AuthContext";
 import PublicLayout from "./layouts/PublicLayout";
 import ProtectedRoute from "./components/common/ProtectedRoute";
 import ErrorBoundary from "./components/common/ErrorBoundary";
-import GlobalAmbientBackground from "./components/common/GlobalAmbientBackground";
 import MobileBottomNav from "./components/common/MobileBottomNav";
 import { LoadingState } from "./components/common/StateFeedback";
 import BrowsePropertiesPage from "./pages/BrowsePropertiesPage";
@@ -133,8 +132,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <AuthProvider>
-        <GlobalAmbientBackground />
-        <div className="relative z-10 flex min-h-screen w-full max-w-full flex-col overflow-x-clip">
+        <div className="relative flex min-h-screen w-full max-w-full flex-col overflow-x-clip bg-[var(--rs-warm-bg)]">
           <BrowserRouter>
             <AppShell />
           </BrowserRouter>

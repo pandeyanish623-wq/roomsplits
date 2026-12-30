@@ -58,11 +58,11 @@ export default function Navbar({
 
   return (
     <header className="sticky top-0 z-30 w-full bg-[var(--rs-burgundy)] text-white shadow-sm">
-      <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 md:h-auto md:gap-4 md:px-8 md:py-3 lg:px-10">
+      <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center justify-between gap-2 px-4 sm:px-6 md:h-auto md:gap-4 md:px-8 md:py-3 lg:px-10">
         {/* Left: Brand Logo */}
         <Link
           to="/"
-          className="flex min-w-0 shrink-0 items-center gap-1.5 rounded-lg py-0.5 pr-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-cream-beige)]"
+          className="flex min-w-0 items-center gap-1.5 rounded-lg py-0.5 pr-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-cream-beige)]"
         >
           {logoUrl ? (
             <>
@@ -71,12 +71,12 @@ export default function Navbar({
                 alt={logoAlt}
                 className="h-7 w-auto shrink-0 object-contain sm:h-9"
               />
-              <span className="text-lg font-bold tracking-tight text-white sm:text-[22px]">
+              <span className="truncate text-lg font-bold tracking-tight text-white sm:text-[22px]">
                 {brandName}
               </span>
             </>
           ) : (
-            <span className="text-lg font-bold tracking-tight text-white sm:text-[22px]">
+            <span className="truncate text-lg font-bold tracking-tight text-white sm:text-[22px]">
               {brandName}
             </span>
           )}

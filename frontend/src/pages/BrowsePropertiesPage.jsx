@@ -116,11 +116,38 @@ export default function BrowsePropertiesPage() {
 
   useEffect(() => {
     const handleOpenEvent = () => setMobileSearchOpen(true);
+    const handleCloseEvent = () => {
+      setMobileSearchOpen(false);
+      if (searchParams.get("openSearch")) {
+        const next = new URLSearchParams(searchParams);
+        next.delete("openSearch");
+        setSearchParams(next, { replace: true });
+      }
+    };
     window.addEventListener("rs:open-mobile-search", handleOpenEvent);
+    window.addEventListener("rs:close-mobile-search", handleCloseEvent);
     return () => {
       window.removeEventListener("rs:open-mobile-search", handleOpenEvent);
+      window.removeEventListener("rs:close-mobile-search", handleCloseEvent);
     };
-  }, []);
+  }, [searchParams, setSearchParams]);
+
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent("rs:mobile-search-state", {
+        detail: { open: mobileSearchOpen },
+      })
+    );
+  }, [mobileSearchOpen]);
+
+  useEffect(
+    () => () => {
+      window.dispatchEvent(
+        new CustomEvent("rs:mobile-search-state", { detail: { open: false } })
+      );
+    },
+    []
+  );
 
   useEffect(() => {
     const onScroll = () => {
@@ -242,33 +269,35 @@ export default function BrowsePropertiesPage() {
 
   return (
     <div className="space-y-6 md:space-y-8">
-      {/* Sticky Mobile Search Pill (spans full listing scroll height; Navbar is sticky h-16) */}
-      <div
-        className={`sticky top-16 z-30 -mx-4 border-b bg-[#FAF7F2]/92 px-4 py-2.5 backdrop-blur-md transition-[border-color,box-shadow] duration-200 md:hidden ${
-          isScrolled
-            ? "border-[var(--rs-cream-beige)]/80 shadow-[0_4px_16px_rgba(43,29,27,0.06)]"
-            : "border-transparent"
-        }`}
-      >
-        <motion.button
-          ref={mobileSearchTriggerRef}
-          type="button"
-          onClick={() => setMobileSearchOpen(true)}
-          aria-label={
-            mobileSearchSummary
-              ? `Edit search: ${mobileSearchSummary}`
-              : "Start your search"
-          }
-          whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
-          transition={{ type: "spring", stiffness: 460, damping: 30 }}
-          className="flex h-[50px] w-full items-center justify-center gap-2.5 rounded-full border border-[var(--rs-cream-beige)] bg-white px-4 text-sm font-semibold text-[var(--rs-ink)] shadow-sm transition-colors active:border-[var(--rs-burgundy)]/40 active:bg-[#F7EFEA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40 cursor-pointer"
+      {/* Sticky Mobile Search Pill (hidden when search overlay is open; Navbar is sticky h-16) */}
+      {!mobileSearchOpen && (
+        <div
+          className={`sticky top-16 z-30 -mx-4 border-b bg-[#FAF7F2]/92 px-4 py-2.5 backdrop-blur-md transition-[border-color,box-shadow] duration-200 md:hidden ${
+            isScrolled
+              ? "border-[var(--rs-cream-beige)]/80 shadow-[0_4px_16px_rgba(43,29,27,0.06)]"
+              : "border-transparent"
+          }`}
         >
-          <Search className="h-4 w-4 shrink-0 text-[var(--rs-burgundy)]" />
-          <span className="truncate">
-            {mobileSearchSummary || "Start your search"}
-          </span>
-        </motion.button>
-      </div>
+          <motion.button
+            ref={mobileSearchTriggerRef}
+            type="button"
+            onClick={() => setMobileSearchOpen(true)}
+            aria-label={
+              mobileSearchSummary
+                ? `Edit search: ${mobileSearchSummary}`
+                : "Start your search"
+            }
+            whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
+            transition={{ type: "spring", stiffness: 460, damping: 30 }}
+            className="flex h-[50px] w-full items-center justify-center gap-2.5 rounded-full border border-[var(--rs-cream-beige)] bg-white px-4 text-sm font-semibold text-[var(--rs-ink)] shadow-sm transition-colors active:border-[var(--rs-burgundy)]/40 active:bg-[#F7EFEA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--rs-burgundy)]/40 cursor-pointer"
+          >
+            <Search className="h-4 w-4 shrink-0 text-[var(--rs-burgundy)]" />
+            <span className="truncate">
+              {mobileSearchSummary || "Start your search"}
+            </span>
+          </motion.button>
+        </div>
+      )}
 
       <PropertyHero
         filters={filters}
